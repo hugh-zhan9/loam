@@ -33,8 +33,8 @@ export const MIN_RAIL_WIDTH = 150;
 /** How wide the rail may get before it is competing with the list. */
 export const MAX_RAIL_WIDTH = 360;
 
-/** How narrow the note list may get before it stops being a list. */
-export const MIN_NAVIGATOR_LIST_WIDTH = 200;
+/** Narrowest width where the sidebar island controls and labels still breathe. */
+export const MIN_NAVIGATOR_LIST_WIDTH = 232;
 
 /** The folder tree's width, within its own limits. */
 export function clampRailWidth(railWidth: number) {
@@ -61,11 +61,11 @@ export function clampListWidth(listWidth: number) {
     );
 }
 
-/** The note list's width in a workspace nobody has dragged it in yet. */
-export const DEFAULT_LIST_WIDTH = 312;
+/** Default width of the unified sidebar island in a fresh workspace. */
+export const DEFAULT_LIST_WIDTH = 276;
 
-/** How wide the note list may get before it is competing with the editor. */
-export const MAX_LIST_WIDTH = 560;
+/** Widest width before the sidebar island crowds the writing column. */
+export const MAX_LIST_WIDTH = 440;
 
 /** The widest either navigator column may be stored as. */
 export const MAX_NAVIGATOR_WIDTH = MAX_RAIL_WIDTH + MAX_LIST_WIDTH;
@@ -119,4 +119,41 @@ export function calculateWorkspacePanelLayout({
         navigatorWidth,
         editorWidth: Math.max(0, containerWidth - navigatorWidth),
     };
+}
+
+/** Default width of the unified single-island sidebar (Winc layout). */
+export const DEFAULT_SIDEBAR_ISLAND_WIDTH = DEFAULT_LIST_WIDTH;
+
+/** Narrowest width where the top segmented controls and file labels still breathe. */
+export const MIN_SIDEBAR_ISLAND_WIDTH = MIN_NAVIGATOR_LIST_WIDTH;
+
+/** Widest width before the sidebar crowds the writing column. */
+export const MAX_SIDEBAR_ISLAND_WIDTH = MAX_LIST_WIDTH;
+
+const MIN_ISLAND_EDITOR_WIDTH = 520;
+
+export function clampSidebarIslandWidth(width: number) {
+    return clampListWidth(width);
+}
+
+export function calculateSidebarIslandWidth({
+    containerWidth,
+    collapsed,
+    width,
+}: {
+    containerWidth: number;
+    collapsed: boolean;
+    width: number;
+}): number {
+    if (collapsed) {
+        return 0;
+    }
+
+    const desired = clampSidebarIslandWidth(width);
+    const maxAllowed = Math.max(
+        MIN_SIDEBAR_ISLAND_WIDTH,
+        containerWidth - MIN_ISLAND_EDITOR_WIDTH,
+    );
+
+    return Math.round(Math.min(desired, maxAllowed));
 }

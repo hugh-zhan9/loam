@@ -10,9 +10,10 @@ import {
     useState,
 } from "react";
 import {
+    DialogOverlay,
+    DialogSurface as SharedDialogSurface,
     PrimaryTextControlButton,
     TextControlButton,
-    DialogOverlay,
 } from "../../../common/components/ui-controls";
 
 interface AlertOptions {
@@ -272,30 +273,16 @@ function DialogBody({
         }
     }, [dialog.kind]);
 
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                onClose(null);
-            }
-        };
-
-        window.addEventListener("keydown", onKeyDown);
-
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [onClose]);
-
     const submitPrompt = () => {
         const trimmed = value.trim();
         onClose(trimmed.length > 0 ? trimmed : null);
     };
 
     return (
-        <DialogOverlay>
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={`mdx-dialog-title-${dialog.id}`}
-                className="w-full max-w-sm rounded-xl bg-base-100 p-5 text-base-content shadow-[var(--mdx-panel-shadow)]"
+        <DialogOverlay onDismiss={() => onClose(null)}>
+            <SharedDialogSurface
+                labelledBy={`mdx-dialog-title-${dialog.id}`}
+                className="w-full max-w-sm p-5 text-base-content"
             >
                 <div
                     id={`mdx-dialog-title-${dialog.id}`}
@@ -318,13 +305,19 @@ function DialogBody({
                         ) : null}
                         <input
                             ref={inputRef}
-                            className="h-8 w-full rounded-md border border-base-content/12 bg-base-100 px-2.5 text-sm text-base-content outline-none transition-colors focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
+                            className="h-8 w-full rounded-[var(--mdx-control-radius)] border border-[var(--mdx-field-border)] bg-[var(--mdx-island-bg)] px-2.5 text-sm text-base-content outline-none transition-colors focus:border-[var(--mdx-field-border-focus)] focus:ring-2 focus:ring-primary/20"
                             value={value}
                             placeholder={dialog.placeholder}
                             onChange={(event) =>
                                 setValue(event.target.value)
                             }
                             onKeyDown={(event) => {
+                                if (
+                                    event.nativeEvent.isComposing ||
+                                    event.keyCode === 229
+                                ) {
+                                    return;
+                                }
                                 if (event.key === "Enter") {
                                     submitPrompt();
                                 }
@@ -392,7 +385,7 @@ function DialogBody({
                         </>
                     ) : null}
                 </div>
-            </div>
+            </SharedDialogSurface>
         </DialogOverlay>
     );
 }

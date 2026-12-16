@@ -590,6 +590,7 @@ fn new_workspace_window_for_root_inner(
             return Err(error);
         }
     };
+    window_appearance::install_traffic_lights(&window);
     let _ = window.set_focus();
     if !restoring {
         persist_open_workspace_roots(app);
@@ -695,6 +696,7 @@ pub(crate) fn new_document_window(
         .min_inner_size(760.0, 520.0)
         .resizable(true);
     let window = window_appearance::configure_document_window(builder).build()?;
+    window_appearance::install_traffic_lights(&window);
     let _ = window.set_focus();
     Ok(label)
 }
@@ -727,6 +729,7 @@ fn new_document_error_window(
         .min_inner_size(520.0, 320.0)
         .resizable(true);
     let window = window_appearance::configure_document_error_window(builder).build()?;
+    window_appearance::install_traffic_lights(&window);
     let _ = window.set_focus();
     Ok(label)
 }

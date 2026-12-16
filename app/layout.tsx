@@ -77,7 +77,7 @@ export default function RootLayout({
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="h-full bg-base-100 text-base-content antialiased">
+            <body className="h-full bg-[var(--mdx-frame-bg)] text-base-content antialiased selection:bg-[var(--mdx-selection-bg)]">
                 {children}
             </body>
         </html>

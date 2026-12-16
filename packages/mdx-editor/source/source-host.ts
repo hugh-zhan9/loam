@@ -1,7 +1,9 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { markdown } from "@codemirror/lang-markdown";
+import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { ChangeSet, Compartment, EditorState, MapMode } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import { EditorView, highlightActiveLine, keymap } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
 import {
     findHighlightExtension,
     setSourceFindHighlights,
@@ -35,6 +37,82 @@ import type {
  * somewhere rather than as the document having moved.
  */
 const REVEAL_TOP_MARGIN_PX = 96;
+
+/**
+ * Markdown source syntax palette mapped to the application's CSS custom
+ * properties so every built-in and user theme highlights source cleanly without
+ * duplicating palettes inside the editor package.
+ */
+const markdownSourceHighlightStyle = HighlightStyle.define([
+    {
+        tag: tags.heading,
+        color: "var(--color-base-content)",
+        fontWeight: "650",
+    },
+    {
+        tag: [tags.processingInstruction, tags.meta, tags.punctuation],
+        color: "var(--mdx-syntax-punct, color-mix(in srgb, var(--color-base-content) 42%, transparent))",
+    },
+    {
+        tag: tags.strong,
+        fontWeight: "650",
+        color: "var(--color-base-content)",
+    },
+    {
+        tag: tags.emphasis,
+        fontStyle: "italic",
+    },
+    {
+        tag: tags.strikethrough,
+        textDecoration: "line-through",
+        color: "color-mix(in srgb, var(--color-base-content) 55%, transparent)",
+    },
+    {
+        tag: [tags.link, tags.url],
+        color: "var(--color-info)",
+    },
+    {
+        tag: [tags.monospace, tags.string],
+        color: "var(--mdx-syntax-string, var(--color-primary))",
+    },
+    {
+        tag: [tags.quote, tags.comment],
+        color: "var(--mdx-syntax-comment, color-mix(in srgb, var(--color-base-content) 56%, transparent))",
+    },
+    {
+        tag: [tags.keyword, tags.operator, tags.tagName],
+        color: "var(--mdx-syntax-keyword, var(--color-primary))",
+    },
+    {
+        tag: [tags.number, tags.bool, tags.atom, tags.propertyName, tags.attributeName],
+        color: "var(--mdx-syntax-number, var(--color-warning))",
+    },
+]);
+
+const markdownSourceTheme = EditorView.theme({
+    "&": {
+        color: "var(--color-base-content)",
+        backgroundColor: "transparent",
+        fontSize: "0.94rem",
+    },
+    ".cm-scroller": {
+        fontFamily: "var(--mdx-mono-font)",
+        lineHeight: "1.72",
+    },
+    ".cm-content": {
+        caretColor: "var(--color-primary)",
+    },
+    ".cm-content ::selection": {
+        backgroundColor: "var(--mdx-selection-bg)",
+    },
+    ".cm-activeLine": {
+        backgroundColor: "var(--mdx-active-line-bg, color-mix(in srgb, var(--color-base-content) 3.5%, transparent))",
+        borderRadius: "var(--mdx-radius-selection, 4px)",
+    },
+    "&.cm-focused": {
+        outline: "none",
+    },
+});
 
 export interface SourceEditorHostOptions {
     root: HTMLElement;
@@ -288,7 +366,10 @@ export function createSourceEditorHost(
             extensions: [
                 history(),
                 keymap.of([...defaultKeymap, ...historyKeymap]),
-                markdown(),
+                markdown({ base: markdownLanguage }),
+                syntaxHighlighting(markdownSourceHighlightStyle),
+                markdownSourceTheme,
+                highlightActiveLine(),
                 findHighlightExtension(),
                 EditorView.lineWrapping,
                 editableCompartment.of(EditorView.editable.of(editable)),

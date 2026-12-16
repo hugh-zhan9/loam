@@ -82,13 +82,13 @@ export function WorkspaceSearchPanel({
                                     {`第 ${result.lineNumber} 行`}
                                 </div>
                             </div>
-                            <div className="mt-2 flex items-center gap-2">
-                                {result.dirty ? (
+                            {result.dirty ? (
+                                <div className="mt-1.5 flex items-center gap-2">
                                     <span className="inline-flex shrink-0 rounded-sm bg-warning/15 px-1.5 py-0.5 text-[11px] text-warning">
                                         未保存
                                     </span>
-                                ) : null}
-                            </div>
+                                </div>
+                            ) : null}
                             {result.before ? (
                                 <div className="mt-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-base-content/45">
                                     {result.before}

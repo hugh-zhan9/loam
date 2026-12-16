@@ -222,6 +222,9 @@ describe("printing a workspace tab", () => {
     await mountWorkspace();
 
     await act(async () => {
+      openOverflowMenu();
+    });
+    await act(async () => {
       getButton("打印 / 存为 PDF").click();
       await flushPromises();
     });
@@ -239,6 +242,9 @@ describe("printing a workspace tab", () => {
       await flushPromises();
     });
 
+    await act(async () => {
+      openOverflowMenu();
+    });
     await act(async () => {
       getButton("打印 / 存为 PDF").click();
       await flushPromises();
@@ -262,8 +268,16 @@ describe("printing a workspace tab", () => {
       }),
     );
 
+    await act(async () => {
+      openOverflowMenu();
+    });
+
     expect(getButton("打印 / 存为 PDF").disabled).toBe(true);
   });
+
+  function openOverflowMenu() {
+    getButton("更多操作").click();
+  }
 
   function getButton(label: string) {
     const button = Array.from(host.querySelectorAll("button")).find(

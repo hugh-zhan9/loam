@@ -54,6 +54,9 @@ const FIXTURE = `# 一级标题
 - 项一
 - 项二
 
+- [ ] 待办任务
+- [x] 已完成任务
+
 1. 第一
 2. 第二
 
@@ -73,6 +76,19 @@ const a = 1;
 
 > [!NOTE]
 > 提示体
+
+> [!TIP]
+> 技巧体
+
+行内公式 $E = mc^2$ 与脚注[^1]。
+
+$$
+a^2 + b^2 = c^2
+$$
+
+![示例图片](https://example.com/demo.png)
+
+[^1]: 脚注说明
 `;
 
 const mounted: Array<{ root: Root; container: HTMLElement }> = [];
@@ -130,6 +146,8 @@ const STYLED_ELEMENTS: Array<{ selector: string; renders: string }> = [
     { selector: "ul", renders: "无序列表" },
     { selector: "ol", renders: "有序列表" },
     { selector: "li", renders: "列表项" },
+    { selector: 'li[data-item-type="task"]', renders: "任务列表项" },
+    { selector: 'li[data-item-type="task"][data-checked="true"]', renders: "已完成任务列表项" },
     { selector: "blockquote", renders: "引用" },
     { selector: "a[href]", renders: "链接" },
     { selector: "a.mdx-wikilink", renders: "wikilink" },
@@ -138,6 +156,12 @@ const STYLED_ELEMENTS: Array<{ selector: string; renders: string }> = [
     { selector: "td", renders: "表格单元格" },
     { selector: "hr", renders: "分隔线" },
     { selector: ".mdx-callout", renders: "callout" },
+    { selector: ".mdx-callout-kind", renders: "callout 类型输入" },
+    { selector: ".mdx-callout-body", renders: "callout 正文" },
+    { selector: "img", renders: "图片" },
+    { selector: ".mdx-math-inline", renders: "行内公式" },
+    { selector: ".mdx-math-block", renders: "块级公式" },
+    { selector: ".mdx-footnote-reference", renders: "脚注引用" },
 ];
 
 describe("editor style contract", () => {
@@ -174,16 +198,21 @@ describe("editor style contract", () => {
 
     it("styles every element it renders, under the public root", () => {
         // The other direction: a rule that no longer names the root the editor
-        // actually mounts is a rule that styles nothing.
-        const unstyled = STYLED_ELEMENTS.filter(
-            ({ selector }) =>
-                !STYLESHEET.includes(`${ROOT} ${selector}`) &&
-                // Heading sizes are per level; the shared rule groups them.
-                !(
-                    /^h[1-6]$/.test(selector) &&
-                    STYLESHEET.includes(`${ROOT} :is(h1,h2,h3,h4,h5,h6)`)
-                ),
-        ).map(({ selector }) => selector);
+        // actually mounts is a rule that styles nothing. Match on a selector
+        // boundary so typos like `tabletable` cannot satisfy `table`.
+        const unstyled = STYLED_ELEMENTS.filter(({ selector }) => {
+            if (
+                /^h[1-6]$/.test(selector) &&
+                STYLESHEET.includes(`${ROOT} :is(h1,h2,h3,h4,h5,h6)`)
+            ) {
+                return false;
+            }
+            const escaped = `${ROOT} ${selector}`.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&",
+            );
+            return !new RegExp(`${escaped}(?=[\\s,{[:>])`).test(STYLESHEET);
+        }).map(({ selector }) => selector);
 
         expect(unstyled).toEqual([]);
     });
@@ -197,6 +226,13 @@ describe("editor style contract", () => {
             STYLESHEET.indexOf("}", STYLESHEET.indexOf(`${ROOT} {`)),
         );
         expect(rootRule).toContain("overflow-y: auto");
+        expect(rootRule).toContain("font-family: var(--mdx-editor-font)");
+    });
+
+    it("does not emit an unlayered form-control font reset that beats Tailwind utilities", () => {
+        expect(STYLESHEET).not.toMatch(
+            /button,\s*input,\s*select,\s*textarea\s*\{\s*font:\s*inherit;/,
+        );
     });
 
     it("addresses no element the previous editor's contract defined", () => {

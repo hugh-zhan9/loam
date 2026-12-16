@@ -3,10 +3,11 @@
 import { ChevronsUpDown, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
-    PrimaryTextControlButton,
-    TextControlButton,
     DialogOverlay,
     DialogSurface,
+    IconButton,
+    PrimaryTextControlButton,
+    TextControlButton,
 } from "../../../common/components/ui-controls";
 import {
     buildDiffSegments,
@@ -60,7 +61,7 @@ export function DiffViewer({
     const identical = summary.changes === 0;
 
     return (
-        <DialogOverlay>
+        <DialogOverlay onDismiss={onClose}>
             <DialogSurface
                 labelledBy="mdx-recovery-diff-title"
                 className="w-full max-w-6xl"
@@ -90,15 +91,11 @@ export function DiffViewer({
                             )}
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        aria-label="关闭"
-                        title="关闭"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--mdx-control-radius)] text-base-content/70 outline-none transition-colors hover:bg-base-200 hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                    <IconButton
+                        label="关闭"
+                        icon={<X />}
                         onClick={onClose}
-                    >
-                        <X aria-hidden="true" size={16} />
-                    </button>
+                    />
                 </header>
 
                 <div className="min-h-0 max-h-[70vh] overflow-auto">

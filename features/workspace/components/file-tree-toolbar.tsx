@@ -30,16 +30,8 @@ export function FileTreeToolbar({
     onQueryChange,
 }: FileTreeToolbarProps) {
     return (
-        // Transparent, so it sits on the sidebar's ground rather than cutting a
-        // lighter strip across the top of it.
-        <div className="border-b border-[var(--mdx-separator)] px-2 py-2">
-            {/*
-             * The same icon button the window's own toolbar uses. This row used
-             * to have a private copy of it, which had drifted to a different
-             * resting tone, no pressed state, and a hover that painted the
-             * sidebar's own colour — so nothing happened under the pointer.
-             */}
-            <div className="mb-2 flex min-w-0 items-center gap-1 [&>button]:shrink-0">
+        <div className="shrink-0 px-2 pb-2 pt-1">
+            <div className="mb-1.5 flex min-w-0 items-center gap-0.5 [&>button]:shrink-0">
                 <IconButton
                     label="新建文件夹"
                     icon={<FolderPlus />}
@@ -78,7 +70,7 @@ export function FileTreeToolbar({
             <SearchField
                 value={query}
                 onChange={onQueryChange}
-                placeholder="搜索文件"
+                placeholder="筛选文件与内容…"
                 label="搜索文件和文件夹名称"
             />
         </div>

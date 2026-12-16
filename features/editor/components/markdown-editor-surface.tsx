@@ -922,7 +922,14 @@ export const MarkdownEditorSurface = forwardRef<
     return (
         <div
             data-mdx-markdown-editor-surface=""
-            className="flex h-full min-h-0 w-full flex-col"
+            data-mdx-find-open={
+                isFindOpen
+                    ? findReplace.state.isReplaceExpanded
+                        ? "replace"
+                        : "find"
+                    : undefined
+            }
+            className="relative flex h-full min-h-0 w-full flex-col"
         >
             {isFindOpen ? (
                 <EditorFindBar

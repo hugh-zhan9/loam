@@ -79,6 +79,7 @@ const PROPERTY_TARGETS: Partial<Record<ThemeContractProperty, string[]>> = {
         "--color-base-200",
         "--mdx-sidebar-bg",
         "--mdx-chrome-bg",
+        "--mdx-surface-bg",
     ],
     // Listed after surface so a theme that sets both wins on the more specific
     // one; `themeDeclarations` relies on that order.

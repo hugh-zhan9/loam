@@ -19,8 +19,8 @@
     --color-accent: #1f2937;
     --color-accent-content: #ffffff;
     --color-base-100: #fbfbfc;
-    --color-base-200: #f2f2f4;
-    --color-base-300: #dedee3;
+    --color-base-200: #eff0f3;
+    --color-base-300: #dcdde2;
     --color-base-content: #1d1d1f;
     --color-primary: #0066cc;
     --color-primary-content: #ffffff;
@@ -28,6 +28,8 @@
     --color-neutral-content: #3f3f46;
     --color-info: #0066cc;
     --color-info-content: #0a4f95;
+    --color-success: #15803d;
+    --color-success-content: #ffffff;
     --color-warning: #b45309;
     --color-error: #dc2626;
     --color-error-content: #ffffff;
@@ -39,18 +41,20 @@
     prefersdark: true;
     --color-accent: #d1d5db;
     --color-accent-content: #ffffff;
-    --color-base-100: #1f2023;
-    --color-base-200: #18191c;
-    --color-base-300: #303136;
-    --color-base-content: #f2f2f7;
-    --color-primary: #0a84ff;
+    --color-base-100: #1c1d21;
+    --color-base-200: #131417;
+    --color-base-300: #2d2f36;
+    --color-base-content: #eceef2;
+    --color-primary: #3b82f6;
     --color-primary-content: #ffffff;
-    --color-neutral: #2c2d31;
+    --color-neutral: #2a2c32;
     --color-neutral-content: #c7c7cc;
     --color-info: #64b5ff;
     --color-info-content: #9fd1ff;
-    --color-warning: #ffd60a;
-    --color-error: #ef4444;
+    --color-success: #4ade80;
+    --color-success-content: #0c1f14;
+    --color-warning: #f2c55c;
+    --color-error: #f87171;
     --color-error-content: #ffffff;
     --depth: 0;
 }
@@ -63,8 +67,8 @@
     --color-accent: #7a5c3a;
     --color-accent-content: #ffffff;
     --color-base-100: #fdfcfa;
-    --color-base-200: #f4f1ea;
-    --color-base-300: #e2ddd1;
+    --color-base-200: #f1ede4;
+    --color-base-300: #ded8cb;
     --color-base-content: #2b2724;
     --color-primary: #9a5b34;
     --color-primary-content: #ffffff;
@@ -72,6 +76,8 @@
     --color-neutral-content: #4a443c;
     --color-info: #8a4b2a;
     --color-info-content: #6d3a20;
+    --color-success: #3f7348;
+    --color-success-content: #ffffff;
     --color-warning: #a86a1b;
     --color-error: #b3402e;
     --color-error-content: #ffffff;
@@ -85,9 +91,9 @@
     name: "graphite";
     --color-accent: #3f4854;
     --color-accent-content: #ffffff;
-    --color-base-100: #f8f9fa;
-    --color-base-200: #eceef1;
-    --color-base-300: #d8dce1;
+    --color-base-100: #f9fafb;
+    --color-base-200: #eaedf1;
+    --color-base-300: #d5dae1;
     --color-base-content: #23282e;
     --color-primary: #46536b;
     --color-primary-content: #ffffff;
@@ -95,6 +101,8 @@
     --color-neutral-content: #3d444d;
     --color-info: #2f6291;
     --color-info-content: #244d73;
+    --color-success: #2f6f52;
+    --color-success-content: #ffffff;
     --color-warning: #8a5a12;
     --color-error: #b23a3a;
     --color-error-content: #ffffff;
@@ -110,8 +118,8 @@
     --color-accent: #0a2e8a;
     --color-accent-content: #ffffff;
     --color-base-100: #ffffff;
-    --color-base-200: #f0f1f2;
-    --color-base-300: #a7adb3;
+    --color-base-200: #eceef0;
+    --color-base-300: #b2b8be;
     --color-base-content: #000000;
     --color-primary: #0b3ecc;
     --color-primary-content: #ffffff;
@@ -119,6 +127,8 @@
     --color-neutral-content: #16181a;
     --color-info: #0a3fb0;
     --color-info-content: #082e80;
+    --color-success: #0b6b2e;
+    --color-success-content: #ffffff;
     --color-warning: #7a4400;
     --color-error: #a80000;
     --color-error-content: #ffffff;
@@ -135,8 +145,8 @@
     --color-accent: #3a7a5f;
     --color-accent-content: #ffffff;
     --color-base-100: #f8faf8;
-    --color-base-200: #e9f1ea;
-    --color-base-300: #cedcd2;
+    --color-base-200: #e6efe7;
+    --color-base-300: #cad9ce;
     --color-base-content: #1f2b25;
     --color-primary: #2e6a52;
     --color-primary-content: #ffffff;
@@ -144,6 +154,8 @@
     --color-neutral-content: #3a463f;
     --color-info: #226b5c;
     --color-info-content: #16564a;
+    --color-success: #246b4b;
+    --color-success-content: #ffffff;
     --color-warning: #856612;
     --color-error: #a54040;
     --color-error-content: #ffffff;
@@ -157,18 +169,20 @@
     name: "midnight";
     --color-accent: #d1d5db;
     --color-accent-content: #000000;
-    --color-base-100: #0b0b0d;
-    --color-base-200: #000000;
-    --color-base-300: #212126;
-    --color-base-content: #f5f5f7;
-    --color-primary: #0a84ff;
+    --color-base-100: #0d0e11;
+    --color-base-200: #040406;
+    --color-base-300: #22242a;
+    --color-base-content: #f2f4f7;
+    --color-primary: #3b82f6;
     --color-primary-content: #ffffff;
-    --color-neutral: #16161a;
+    --color-neutral: #17181d;
     --color-neutral-content: #c7c7cc;
     --color-info: #5ac8fa;
     --color-info-content: #9bdcff;
+    --color-success: #34d399;
+    --color-success-content: #031f14;
     --color-warning: #ffd60a;
-    --color-error: #ff453a;
+    --color-error: #ff5b52;
     --color-error-content: #ffffff;
     --depth: 0;
 }
@@ -181,17 +195,19 @@
     --color-accent: #9fb3cc;
     --color-accent-content: #10141c;
     --color-base-100: #1a1f2b;
-    --color-base-200: #151a24;
+    --color-base-200: #12161f;
     --color-base-300: #2a3242;
-    --color-base-content: #c6d0de;
+    --color-base-content: #ccd6e4;
     --color-primary: #6ba3d6;
     --color-primary-content: #10141c;
     --color-neutral: #222937;
     --color-neutral-content: #9aa7b8;
     --color-info: #7fb5e0;
     --color-info-content: #a9cff0;
+    --color-success: #6bc497;
+    --color-success-content: #0d1d16;
     --color-warning: #d9a441;
-    --color-error: #d97066;
+    --color-error: #e07b72;
     --color-error-content: #10141c;
     --depth: 0;
 }
@@ -206,7 +222,7 @@
     --color-accent: #dcb894;
     --color-accent-content: #241d19;
     --color-base-100: #241d19;
-    --color-base-200: #1b1512;
+    --color-base-200: #181310;
     --color-base-300: #3b302a;
     --color-base-content: #eee5dd;
     --color-primary: #c98d58;
@@ -215,8 +231,10 @@
     --color-neutral-content: #d6cbc2;
     --color-info: #e0a86a;
     --color-info-content: #f0c79a;
+    --color-success: #8cc287;
+    --color-success-content: #1b2218;
     --color-warning: #d9a13a;
-    --color-error: #d97066;
+    --color-error: #dc7a70;
     --color-error-content: #241d19;
     --depth: 0;
 }
@@ -229,9 +247,9 @@
     name: "obsidian";
     --color-accent: #ffffff;
     --color-accent-content: #000000;
-    --color-base-100: #0d0d10;
-    --color-base-200: #000000;
-    --color-base-300: #4b4b55;
+    --color-base-100: #0f1014;
+    --color-base-200: #040406;
+    --color-base-300: #464852;
     --color-base-content: #ffffff;
     --color-primary: #66a3ff;
     --color-primary-content: #000510;
@@ -239,10 +257,41 @@
     --color-neutral-content: #f2f2f7;
     --color-info: #8cbcff;
     --color-info-content: #b8d6ff;
+    --color-success: #5ce09e;
+    --color-success-content: #00140a;
     --color-warning: #ffc53d;
     --color-error: #ff7062;
     --color-error-content: #000510;
     --depth: 0;
+}
+
+/*
+ * Fallback dark base palette at zero specificity so a minimal user theme that
+ * only declares `--mdx-theme-appearance: dark` inherits dark surfaces and ink
+ * instead of the light default, while every built-in dark theme and every user
+ * theme declaration cleanly overrides it.
+ */
+:where(html[data-mdx-appearance="dark"]) {
+    --color-base-100: #1b1e23;
+    --color-base-200: #22262d;
+    --color-base-300: #2c313a;
+    --color-base-content: #e3e7ee;
+    --color-primary: #63a4ff;
+    --color-primary-content: #091322;
+    --color-secondary: #8b95a5;
+    --color-secondary-content: #111419;
+    --color-accent: #82b8ff;
+    --color-accent-content: #091322;
+    --color-neutral: #2b303a;
+    --color-neutral-content: #e3e7ee;
+    --color-info: #63a4ff;
+    --color-info-content: #091322;
+    --color-success: #45c47b;
+    --color-success-content: #07190e;
+    --color-warning: #eab04a;
+    --color-warning-content: #221605;
+    --color-error: #f16d65;
+    --color-error-content: #ffffff;
 }
 
 :root {
@@ -253,50 +302,83 @@
      * no Chinese glyphs — without them Chinese fell through to whatever the
      * platform picked last, which is why the file tree and the editor were
      * setting the same words in two different faces.
-     *
-     * Two names for one list, because the editor is allowed to diverge later;
-     * today it has no reason to.
      */
     --mdx-system-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
     --mdx-ui-font: var(--mdx-system-font);
     --mdx-editor-font: var(--mdx-system-font);
     --mdx-mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --mdx-window-toolbar-height: 52px;
+
     /*
-     * Clearance for the traffic lights, which macOS draws over the WebView.
+     * Window chrome & Islands geometry.
      *
-     * They start 20px in and the third ends around 72px, so anything of ours
-     * before this is crowding them. Named rather than repeated as a utility
-     * class because it is a measurement of the platform, not a spacing choice,
-     * and both windows have to agree on it.
+     * Two floating islands — sidebar and main workspace — sit inside a subtle
+     * frame ground with matching outer margin and inter-island gap. The top bar
+     * lives inside the island at 40px with no divider under the tabs, keeping
+     * total top chrome compact and calm.
+     */
+    --mdx-window-toolbar-height: 40px;
+    --mdx-island-margin: 6px;
+    --mdx-island-gap: 6px;
+    /*
+     * Clearance for the macOS traffic lights, which sit vertically centered
+     * inside the 40px top bar. Overridden dynamically by the macOS AppKit host
+     * (including 0px in fullscreen); 84px is the safe pre-hydration fallback.
      */
     --mdx-traffic-light-inset: 84px;
-    --mdx-editor-max-width: 52rem;
+    --mdx-editor-max-width: 50rem;
+
     /*
-     * One column width for the full-window views — memory, LLM Wiki — so a page
-     * of status and settings reads as a column. Stretched across a 1900px
-     * window, a two-column list puts its labels a whole screen away from their
-     * values, which is how a form turns into a heap.
+     * Concentric corner radius scale:
+     * selection (4) < row/button (6) < tab/popover (8) < island/bar (10) < modal card (12).
+     */
+    --mdx-radius-selection: 4px;
+    --mdx-control-radius: 6px;
+    --mdx-radius-tab: 8px;
+    --mdx-radius-island: 10px;
+    --mdx-panel-radius: 12px;
+
+    /*
+     * Surface hierarchy: recessed window frame beneath elevated islands.
+     */
+    --mdx-frame-bg: color-mix(in srgb, var(--color-base-200) 84%, var(--color-base-300) 16%);
+    --mdx-content-bg: var(--color-base-100);
+    --mdx-island-bg: var(--mdx-content-bg);
+    --mdx-sidebar-bg: var(--mdx-island-bg);
+    --mdx-chrome-bg: var(--mdx-island-bg);
+    --mdx-surface-bg: var(--mdx-island-bg);
+    --mdx-island-border: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    --mdx-island-shadow:
+        0 0 0 0.5px var(--mdx-island-border),
+        0 1px 2px color-mix(in srgb, var(--color-base-content) 4%, transparent);
+
+    /*
+     * Separators & interaction states (5-tier clarity).
      */
     --mdx-focus-ring: color-mix(in srgb, var(--color-primary) 24%, transparent);
+    --mdx-separator: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    --mdx-tab-divider: color-mix(in srgb, var(--color-base-content) 10%, transparent);
+    --mdx-control-hover-bg: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+    --mdx-control-active-bg: color-mix(in srgb, var(--color-base-content) 10%, transparent);
+    --mdx-selected-bg: color-mix(in srgb, var(--color-primary) 13%, transparent);
+    --mdx-selected-unfocused-bg: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    --mdx-current-item-bg: color-mix(in srgb, var(--color-base-content) 6.5%, transparent);
+    --mdx-tab-active-bg: color-mix(in srgb, var(--color-primary) 9%, var(--mdx-island-bg));
+    --mdx-tab-active-border: color-mix(in srgb, var(--color-primary) 24%, var(--mdx-island-border));
+    --mdx-drop-target-bg: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    --mdx-active-line-bg: color-mix(in srgb, var(--color-base-content) 3%, transparent);
+    --mdx-accent-fill: var(--color-primary);
+
     /*
-     * A hairline, not a rule. macOS separates panes with the faintest line that
-     * still reads as an edge, and leans on the difference in ground either side
-     * of it to do the rest of the work.
+     * Code, selection & source syntax tokens.
      */
-    --mdx-separator: color-mix(in srgb, var(--color-base-content) 9%, transparent);
-    --mdx-chrome-bg: var(--color-base-200);
-    --mdx-sidebar-bg: var(--color-base-200);
-    --mdx-content-bg: var(--color-base-100);
-    --mdx-control-hover-bg: color-mix(in srgb, var(--color-base-content) 7%, transparent);
-    --mdx-control-active-bg: color-mix(in srgb, var(--color-base-content) 11%, transparent);
-    /*
-     * Named rather than inlined because a theme may set them. Every theme
-     * property has to land on a variable something actually reads — a contract
-     * entry that maps nowhere is a promise the product does not keep.
-     */
-    --mdx-code-bg: color-mix(in srgb, var(--color-base-200) 86%, var(--color-base-100) 14%);
+    --mdx-code-bg: color-mix(in srgb, var(--color-base-200) 76%, var(--color-base-100) 24%);
     --mdx-selection-bg: color-mix(in srgb, var(--color-primary) 22%, transparent);
+    --mdx-selection-inactive-bg: color-mix(in srgb, var(--color-primary) 8%, color-mix(in srgb, var(--color-base-content) 7%, transparent));
+    --mdx-syntax-punct: color-mix(in srgb, var(--color-base-content) 44%, transparent);
+    --mdx-syntax-string: #0f766e;
+    --mdx-syntax-comment: color-mix(in srgb, var(--color-base-content) 52%, transparent);
+    --mdx-syntax-keyword: var(--color-primary);
+    --mdx-syntax-number: #9a5b13;
 
     /*
      * The background image, and how much of it shows.
@@ -322,30 +404,68 @@
     );
 
     /*
-     * Shape and weight, in one place.
-     *
-     * These are read by the shared controls in `common/components/ui-controls`
-     * and by nothing else — a feature component that wants a field or a card
-     * uses the control, not these values. That is what makes "make every border
-     * a shade lighter" one edit here instead of a search across forty files,
-     * which is how they drifted apart in the first place.
-     *
-     * A theme may override them, which is why they are variables rather than
-     * Tailwind utilities baked into each component.
+     * Control geometry, field borders & elevation.
      */
-    --mdx-control-radius: 6px;
-    --mdx-panel-radius: 12px;
-    /* Field and control outlines: present, but never the loudest thing. */
-    --mdx-field-border: color-mix(in srgb, var(--color-base-content) 12%, transparent);
-    --mdx-field-border-focus: color-mix(in srgb, var(--color-primary) 60%, transparent);
-    /* Grouped information sits on a tint rather than inside a box. */
-    --mdx-card-bg: color-mix(in srgb, var(--color-base-content) 4%, transparent);
-    --mdx-track-bg: color-mix(in srgb, var(--color-base-content) 6%, transparent);
-    /* The lift on a raised segment or a floating panel. */
-    --mdx-raised-shadow: 0 0.5px 1.5px color-mix(in srgb, var(--color-base-content) 14%, transparent);
+    --mdx-field-border: color-mix(in srgb, var(--color-base-content) 11%, transparent);
+    --mdx-field-border-focus: color-mix(in srgb, var(--color-primary) 62%, transparent);
+    --mdx-card-bg: color-mix(in srgb, var(--color-base-content) 3.5%, transparent);
+    --mdx-track-bg: color-mix(in srgb, var(--color-base-content) 5.5%, transparent);
+    --mdx-raised-shadow:
+        0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 8%, transparent),
+        0 1px 2px color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    --mdx-float-shadow:
+        0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 12%, transparent),
+        0 10px 28px -8px color-mix(in srgb, var(--color-base-content) 24%, transparent);
     --mdx-panel-shadow:
         0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 14%, transparent),
-        0 24px 64px -16px color-mix(in srgb, var(--color-base-content) 45%, transparent);
+        0 24px 60px -16px color-mix(in srgb, var(--color-base-content) 38%, transparent);
+
+    /*
+     * Motion rhythm: single cubic ease-out curve across all micro-interactions.
+     */
+    --mdx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --mdx-dur-fast: 120ms;
+    --mdx-dur-base: 160ms;
+    --mdx-dur-slow: 200ms;
+
+    /*
+     * Scrollbars: subtle at rest, clearly visible on hover.
+     */
+    --mdx-scrollbar-thumb: color-mix(in srgb, var(--color-base-content) 20%, transparent);
+    --mdx-scrollbar-thumb-hover: color-mix(in srgb, var(--color-base-content) 36%, transparent);
+}
+
+html[data-mdx-platform="other"] {
+    --mdx-traffic-light-inset: 0px;
+}
+
+html[data-mdx-appearance="light"] {
+    color-scheme: light;
+}
+
+html[data-mdx-appearance="dark"] {
+    color-scheme: dark;
+    --mdx-frame-bg: color-mix(in srgb, var(--color-base-200) 80%, #000000 20%);
+    --mdx-island-border: color-mix(in srgb, var(--color-base-content) 9%, transparent);
+    --mdx-island-shadow:
+        0 0 0 0.5px var(--mdx-island-border),
+        0 1px 3px color-mix(in srgb, #000000 32%, transparent);
+    --mdx-accent-fill: color-mix(in srgb, var(--color-primary) 86%, #000000 14%);
+    --mdx-tab-active-bg: color-mix(in srgb, var(--color-primary) 13%, var(--mdx-island-bg));
+    --mdx-tab-active-border: color-mix(in srgb, var(--color-primary) 30%, var(--mdx-island-border));
+    --mdx-card-bg: color-mix(in srgb, var(--color-base-content) 4.5%, transparent);
+    --mdx-track-bg: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+    --mdx-syntax-string: #7dd3a8;
+    --mdx-syntax-number: #f0c274;
+    --mdx-raised-shadow:
+        0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 10%, transparent),
+        0 1px 2px rgba(0, 0, 0, 0.45);
+    --mdx-float-shadow:
+        0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 14%, transparent),
+        0 14px 36px -8px color-mix(in srgb, #000000 60%, transparent);
+    --mdx-panel-shadow:
+        0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 14%, transparent),
+        0 26px 68px -16px color-mix(in srgb, #000000 72%, transparent);
 }
 
 ::selection {
@@ -365,13 +485,348 @@ body {
 
 body {
     font-family: var(--mdx-ui-font);
+    background: var(--mdx-frame-bg);
 }
 
-button,
-input,
-select,
-textarea {
-    font: inherit;
+/* Subtle native-feeling scrollbars across every pane and modal. */
+*::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--mdx-scrollbar-thumb);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--mdx-scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+@keyframes mdx-overlay-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes mdx-dialog-in {
+    from {
+        opacity: 0;
+        transform: scale(0.965) translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes mdx-popover-in {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(-3px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes mdx-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mdx-animate-overlay {
+    animation: mdx-overlay-in var(--mdx-dur-base) var(--mdx-ease-out) both;
+}
+
+.mdx-animate-dialog {
+    animation: mdx-dialog-in var(--mdx-dur-slow) var(--mdx-ease-out) both;
+}
+
+.mdx-animate-popover {
+    animation: mdx-popover-in var(--mdx-dur-fast) var(--mdx-ease-out) both;
+}
+
+.mdx-animate-toast {
+    animation: mdx-toast-in var(--mdx-dur-base) var(--mdx-ease-out) both;
+}
+
+/*
+ * Shared Layer 1 surface & interactive primitives consumed by feature layouts
+ * so border radii, shadows, active tints and focus rings stay single-sourced.
+ */
+[data-mdx-island] {
+    border-radius: var(--mdx-radius-island);
+    box-shadow: var(--mdx-island-shadow);
+}
+
+[data-mdx-island="sidebar"] {
+    background: var(--mdx-sidebar-bg);
+}
+
+[data-mdx-island="main"] {
+    background: var(--mdx-content-bg);
+}
+
+/* Tab strip horizontal edge fade when overflowed. */
+.mdx-tab-scroller {
+    scrollbar-width: none;
+}
+
+.mdx-tab-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.mdx-tab-scroller[data-overflow-left="true"]:not([data-overflow-right="true"]) {
+    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+}
+
+.mdx-tab-scroller[data-overflow-right="true"]:not([data-overflow-left="true"]) {
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+
+.mdx-tab-scroller[data-overflow-left="true"][data-overflow-right="true"] {
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 18px,
+        #000 calc(100% - 18px),
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 18px,
+        #000 calc(100% - 18px),
+        transparent 100%
+    );
+}
+
+[data-mdx-workspace-tab] {
+    border-radius: var(--mdx-radius-tab);
+    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        color var(--mdx-dur-fast) var(--mdx-ease-out),
+        box-shadow var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-workspace-tab]:hover {
+    background: var(--mdx-control-hover-bg);
+    color: var(--color-base-content);
+}
+
+[data-mdx-workspace-tab][data-active="true"] {
+    background: var(--mdx-tab-active-bg);
+    color: var(--color-base-content);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 0.5px var(--mdx-tab-active-border);
+}
+
+[data-mdx-workspace-tab] > button:focus-visible {
+    border-radius: var(--mdx-radius-tab);
+    box-shadow: inset 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-note-card] {
+    border-radius: var(--mdx-radius-tab);
+    outline: none;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        box-shadow var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-note-card]:hover {
+    background: var(--mdx-control-hover-bg);
+}
+
+[data-mdx-note-card][data-active="true"] {
+    background: var(--mdx-selected-bg);
+    box-shadow: inset 0 0 0 0.5px var(--mdx-tab-active-border);
+}
+
+[data-mdx-note-card]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-tree-row] {
+    border-radius: var(--mdx-control-radius);
+    outline: none;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        color var(--mdx-dur-fast) var(--mdx-ease-out),
+        box-shadow var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-tree-row]:hover {
+    background: var(--mdx-control-hover-bg);
+    color: var(--color-base-content);
+}
+
+[data-mdx-tree-row][data-active-file="true"] {
+    background: var(--mdx-current-item-bg);
+    color: var(--color-base-content);
+    font-weight: 500;
+}
+
+[data-mdx-tree-row][data-selected="true"] {
+    background: var(--mdx-selected-bg);
+    color: var(--color-base-content);
+    font-weight: 500;
+}
+
+[data-mdx-tree-row][data-drag-over="true"] {
+    background: var(--mdx-drop-target-bg);
+    color: var(--color-base-content);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+[data-mdx-tree-row]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-group-pill] {
+    background: var(--mdx-card-bg);
+    border-radius: var(--mdx-control-radius);
+    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
+    outline: none;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        color var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-group-pill]:hover {
+    background: var(--mdx-control-hover-bg);
+    color: var(--color-base-content);
+}
+
+[data-mdx-group-pill][aria-pressed="true"] {
+    background: var(--mdx-selected-bg);
+    color: var(--color-primary);
+}
+
+[data-mdx-group-pill]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-quick-open-row] {
+    border-radius: var(--mdx-control-radius);
+    color: color-mix(in srgb, var(--color-base-content) 88%, transparent);
+    outline: none;
+    transition: background-color var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-quick-open-row]:hover {
+    background: var(--mdx-control-hover-bg);
+}
+
+[data-mdx-quick-open-row][data-active="true"] {
+    background: var(--mdx-selected-bg);
+    color: var(--color-base-content);
+}
+
+[data-mdx-quick-open-row]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-find-bar] {
+    background: var(--mdx-surface-bg);
+    border-radius: var(--mdx-radius-island);
+    box-shadow: var(--mdx-float-shadow);
+}
+
+[data-mdx-find-input] {
+    background: var(--mdx-track-bg);
+    border: 1px solid transparent;
+    border-radius: var(--mdx-control-radius);
+    color: var(--color-base-content);
+    outline: none;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        border-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        box-shadow var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-find-input]:focus {
+    background: var(--mdx-island-bg);
+    border-color: var(--mdx-field-border-focus);
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-find-btn] {
+    border-radius: var(--mdx-control-radius);
+    color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+    outline: none;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        color var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-find-btn]:hover:not(:disabled) {
+    background: var(--mdx-control-hover-bg);
+    color: var(--color-base-content);
+}
+
+[data-mdx-find-btn][aria-pressed="true"] {
+    background: var(--mdx-selected-bg);
+    color: var(--color-primary);
+}
+
+[data-mdx-find-btn]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+}
+
+[data-mdx-find-action] {
+    border-radius: var(--mdx-control-radius);
+    outline: none;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        filter var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-find-action="secondary"] {
+    background: var(--mdx-track-bg);
+    color: color-mix(in srgb, var(--color-base-content) 82%, transparent);
+}
+
+[data-mdx-find-action="secondary"]:hover:not(:disabled) {
+    background: var(--mdx-control-hover-bg);
+    color: var(--color-base-content);
+}
+
+[data-mdx-find-action="primary"] {
+    background: var(--mdx-accent-fill);
+    color: var(--color-primary-content);
+}
+
+[data-mdx-find-action="primary"]:hover:not(:disabled) {
+    filter: brightness(1.05);
+}
+
+[data-mdx-find-action]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -385,31 +840,8 @@ textarea {
     }
 }
 
-/*
- * Appearance is carried separately from theme identity.
- *
- * `data-theme` names the palette; `data-mdx-appearance` says whether that
- * palette sits on a light or a dark ground. Scrollbars, form controls, the
- * syntax-highlighting palette and the native window chrome all need the second
- * question answered and do not care about the first — so adding a theme is
- * adding a palette, not editing every rule that has ever asked "is it dark".
- */
-html[data-mdx-appearance="light"] {
-    color-scheme: light;
-}
-
-html[data-mdx-appearance="dark"] {
-    color-scheme: dark;
-}
-
-/*
- * Reserved root selector for Loam workspace-level theme bridges.
- */
-[data-mdx-root] {
-}
-
 [data-mdx-shell] {
-    background: var(--mdx-content-bg);
+    background: var(--mdx-frame-bg);
     color: var(--color-base-content);
     min-height: 100%;
 }
@@ -453,65 +885,66 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
 
 [data-mdx-markdown-editor] {
     color: var(--color-base-content);
+    font-family: var(--mdx-editor-font);
     font-size: 0.98rem;
-    line-height: 1.75;
+    line-height: 1.76;
     outline: none;
     overflow-wrap: break-word;
     /*
-     * The editor is the scroll container. The previous surface drew its own
-     * text and scrolled itself, so nothing in the layout above ever needed to
-     * clip; a real contenteditable grows with its content instead, and without
-     * this a long document is simply cut off at the bottom of the pane.
+     * The editor is the scroll container. A real contenteditable grows with its
+     * content, and without this a long document is clipped at the pane bottom.
      */
     overflow-y: auto;
 }
 
 /*
- * The Markdown source, on the same page the rendered document gets.
- *
- * The measure and padding above belong to the visual surface's own element, and
- * the source surface is a different element entirely — so reading a document as
- * Markdown put the text against the left edge of the window with nothing around
- * it. The editor says which surface is mounted, so this only has to say what a
- * page looks like.
- *
- * No heights or overflow here: the source surface scrolls itself, and a second
- * opinion about that is how a document ends up clipped.
+ * The Markdown source, on the same page measure the rendered document gets.
  */
 [data-mdx-surface-mode="source"] .cm-editor {
     background: transparent;
+    height: 100%;
 }
 
 [data-mdx-surface-mode="source"] .cm-content {
     margin-inline: auto;
     max-width: var(--mdx-editor-max-width);
-    padding: 1.5rem 1.75rem 45vh;
+    padding: 1.75rem 2rem 45vh;
     font-family: var(--mdx-mono-font);
+    transition: padding-top var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
 [data-mdx-surface-mode="source"] .cm-line {
-    padding-inline: 0;
+    padding-inline: 0.25rem;
 }
 
 /*
  * The text column, rather than the window, decides the measure.
- *
- * A line that runs the full width of a maximised window is 150 characters or
- * more, and the eye loses its place returning to the start of the next one.
- * Capping it and centring what is left is the single largest difference
- * between this reading like a document and like a terminal.
- *
- * The padding lives here rather than on the scrolling box so that clicking the
- * margin still lands in the editor: this element is the editable one, and
- * padding on its ancestor would be dead space that swallows the click. The
- * generous bottom lets the last line be scrolled up to a comfortable position
- * instead of sitting against the window's edge.
  */
 [data-mdx-markdown-editor] .ProseMirror {
     margin-inline: auto;
     max-width: var(--mdx-editor-max-width);
     min-height: 100%;
-    padding: 1.5rem 1.75rem 45vh;
+    padding: 1.75rem 2rem 45vh;
+    transition: padding-top var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+/* Reserve breathing room above line 1 while the floating find bar is open. */
+[data-mdx-markdown-editor-surface][data-mdx-find-open="find"]
+    [data-mdx-markdown-editor]
+    .ProseMirror,
+[data-mdx-markdown-editor-surface][data-mdx-find-open="find"]
+    [data-mdx-surface-mode="source"]
+    .cm-content {
+    padding-top: 4.5rem;
+}
+
+[data-mdx-markdown-editor-surface][data-mdx-find-open="replace"]
+    [data-mdx-markdown-editor]
+    .ProseMirror,
+[data-mdx-markdown-editor-surface][data-mdx-find-open="replace"]
+    [data-mdx-surface-mode="source"]
+    .cm-content {
+    padding-top: 6.75rem;
 }
 
 [data-mdx-markdown-editor]:focus,
@@ -524,82 +957,56 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
     outline: none;
 }
 
-[data-mdx-markdown-editor][data-mdx-empty="true"] {
-    position: relative;
-}
-
-[data-mdx-markdown-editor][data-mdx-empty="true"]::before {
-    content: attr(data-mdx-placeholder);
-    color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
-    left: 0;
-    pointer-events: none;
-    position: absolute;
-    top: 0;
-}
-
 /*
- * Find matches.
- *
- * The same two classes are used by both editing surfaces — ProseMirror
- * decorations in the visual view, CodeMirror decorations in the source view —
- * so a theme cannot end up styling one and forgetting the other.
- *
- * Derived from theme colors rather than fixed yellow, because a highlight that
- * ignores the palette is the one element that looks wrong in every theme. The
- * current match is the same hue at higher strength: the reader is looking for
- * "which one am I on", and a different hue would read as a different kind of
- * thing.
+ * Find matches across both visual (ProseMirror) and source (CodeMirror) surfaces.
  */
 .mdx-find-match {
-    background: color-mix(in srgb, var(--color-warning) 32%, transparent);
-    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-warning) 30%, transparent);
+    border-radius: 3px;
 }
 
 .mdx-find-match-active {
-    background: color-mix(in srgb, var(--color-warning) 68%, transparent);
-    /* Outlined as well as filled, so the current match is still identifiable
-     * where the fill alone is ambiguous — a run of adjacent matches, or a theme
-     * whose warning color sits close to its background. */
+    background: color-mix(in srgb, var(--color-warning) 64%, transparent);
     box-shadow: 0 0 0 1px
         color-mix(in srgb, var(--color-warning) 85%, var(--color-base-content));
 }
 
 /*
- * A block of literal text — a fenced code block, the source a diagram or a
- * formula is written from, a fence the parser could not close — is one object,
- * and it needs an edge that says where it begins and ends.
- *
- * These rules hung off `data-mdx-code-block` until now, an attribute the visual
- * surface has never set: the style was written and nothing could wear it, so
- * every code block in the app has been sitting on the bare page. The element the
- * document really produces is a plain `pre`.
- *
- * The edge is `base-300` rather than the separator hairline, because the fill
- * alone disappears in any theme whose two lightest surfaces are the same colour,
- * and a theme here can be written by anyone.
+ * Fenced code blocks & frontmatter.
  */
 [data-mdx-markdown-editor] pre {
     background: var(--mdx-code-bg);
-    border: 1px solid var(--color-base-300);
-    border-radius: 7px;
+    border: 1px solid var(--mdx-separator);
+    border-radius: var(--mdx-radius-tab);
     font-family: var(--mdx-mono-font);
-    line-height: 1.6;
-    margin: 0.9rem 0;
+    font-size: 0.9em;
+    line-height: 1.62;
+    margin: 1rem 0;
     max-width: 100%;
     overflow-x: auto;
-    padding: 0.75rem 0.875rem;
+    padding: 0.85rem 1rem;
     white-space: pre;
+}
+
+[data-mdx-markdown-editor] pre.milkdown-frontmatter {
+    background: var(--mdx-card-bg);
+    border: 1px dashed var(--mdx-field-border);
+    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    margin: 0 0 1.25rem;
+    padding: 0.65rem 0.9rem;
 }
 
 [data-mdx-markdown-editor] :not(pre) > code {
     background: var(--mdx-code-bg);
-    border: 1px solid var(--color-base-300);
-    border-radius: 0.25em;
+    border: 1px solid var(--mdx-separator);
+    border-radius: var(--mdx-radius-selection);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     font-family: var(--mdx-mono-font);
-    font-size: 0.9em;
-    padding: 0.1em 0.3em;
+    font-size: 0.88em;
+    padding: 0.1em 0.34em;
 }
 
 [data-mdx-markdown-editor] pre > code {
@@ -615,112 +1022,48 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
     margin-top: 0;
 }
 
-[data-mdx-image-node] {
-    display: inline;
-    max-width: 100%;
-    vertical-align: text-bottom;
-}
-
-[data-mdx-image-node] img {
-    max-width: min(100%, var(--mdx-editor-max-width));
-    vertical-align: text-bottom;
-}
-
-[data-mdx-image-fallback] {
-    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92em;
-}
-
-[data-mdx-image-node][data-mdx-image-error="false"] [data-mdx-image-fallback],
-[data-mdx-image-node][data-mdx-image-error="true"] img {
-    display: none;
-}
-
-[data-mdx-image-node][data-mdx-image-selected="true"] {
-    display: inline;
-}
-
-[data-mdx-image-node][data-mdx-image-selected="true"] img {
-    display: none;
-}
-
-[data-mdx-image-node][data-mdx-image-selected="true"] [data-mdx-image-fallback] {
-    display: none;
-}
-
-[data-mdx-image-source-input] {
-    background: transparent;
-    border: 0;
-    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
+/*
+ * Images rendered by Milkdown's ImageNodeView (`<img data-mdx-image="">`).
+ */
+[data-mdx-markdown-editor] img,
+[data-mdx-markdown-editor] img[data-mdx-image] {
+    border-radius: var(--mdx-control-radius);
     display: inline-block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92em;
-    line-height: 1.45;
-    min-height: 1.45em;
-    min-width: 0;
-    outline: 0;
-    overflow-wrap: anywhere;
-    padding: 0;
-    resize: none;
-    -webkit-user-select: text;
-    user-select: text;
-    vertical-align: text-bottom;
-    white-space: pre-wrap;
-    width: 100%;
+    height: auto;
+    margin: 0.35rem 0;
+    max-width: min(100%, var(--mdx-editor-max-width));
+    vertical-align: middle;
 }
 
-[data-mdx-image-source-input][hidden] {
-    display: none;
-}
-
+/*
+ * Links & wikilinks.
+ */
 [data-mdx-markdown-editor] a[href],
-[data-mdx-markdown-editor] a.mdx-wikilink,
-[data-hybrid-editor-host] a[href],
-[data-hybrid-editor-host] a.mdx-wikilink {
+[data-mdx-markdown-editor] a.mdx-wikilink {
     color: var(--color-info);
     cursor: text;
     text-decoration: underline;
-    text-underline-offset: 0.14em;
+    text-decoration-color: color-mix(in srgb, var(--color-info) 45%, transparent);
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
-/*
- * A wikilink opens on a plain click, so it says so. An ordinary link does not —
- * a click there belongs to the caret, because a link's label is text someone is
- * going to want to edit — so it keeps the caret cursor until the key that would
- * open it is held.
- */
-[data-mdx-markdown-editor] a.mdx-wikilink,
-[data-hybrid-editor-host] a.mdx-wikilink {
+[data-mdx-markdown-editor] a.mdx-wikilink {
     cursor: pointer;
 }
 
-/*
- * The invitation appears exactly while the click would act on it. The editor
- * writes the attribute while ⌘ is held; nothing here can ask about a modifier
- * on its own.
- */
 [data-mdx-link-open-modifier] a[href] {
     cursor: pointer;
+    text-decoration-color: var(--color-info);
     text-decoration-thickness: 0.09em;
 }
 
-[data-mdx-markdown-editor] [data-mdx-editing-link="true"],
-[data-hybrid-editor-host] [data-mdx-editing-link="true"] {
+[data-mdx-markdown-editor] [data-mdx-editing-link="true"] {
     color: var(--color-info);
 }
 
 /*
- * The address of the link the caret is inside.
- *
- * A rendered link shows its label and hides its address, so this is the only
- * place the second half of `[label](address)` can be edited without leaving the
- * visual surface. The editor builds it with no appearance of its own — the app
- * owns how its interface looks — so it is dressed here, in the same surface,
- * radius and shadow as the context menu: to the eye both are one small panel
- * floating over the document.
- *
- * The editor places it, which is why the offsets are left alone here.
+ * Floating link address editor positioned by the editor package.
  */
 [data-mdx-link-editor] {
     position: fixed;
@@ -730,27 +1073,21 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
     gap: 0.125rem;
     max-width: calc(100vw - 2rem);
     padding: 0.25rem;
-    border-radius: 0.5rem;
-    background: var(--color-base-100);
-    box-shadow:
-        0 0 0 0.5px color-mix(in srgb, var(--color-base-content) 14%, transparent),
-        0 12px 32px -8px color-mix(in srgb, var(--color-base-content) 40%, transparent);
+    border-radius: var(--mdx-radius-tab);
+    background: var(--mdx-surface-bg);
+    box-shadow: var(--mdx-float-shadow);
+    animation: mdx-popover-in var(--mdx-dur-fast) var(--mdx-ease-out) both;
 }
 
 [data-mdx-link-editor][hidden] {
     display: none;
 }
 
-/*
- * Monospace, because this is an address rather than prose: it is read character
- * by character, and a wrong one is the whole difference between a link that
- * works and one that does not.
- */
 [data-mdx-link-editor-address] {
     flex: 1 1 auto;
     width: 20rem;
     min-width: 0;
-    padding: 0.2rem 0.4rem;
+    padding: 0.22rem 0.45rem;
     border: 0;
     outline: none;
     background: transparent;
@@ -759,72 +1096,76 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
     font-size: 0.78rem;
 }
 
-/*
- * The two acts that are not edits to the address. Interface rather than
- * document, so they take the interface font, and they sit behind a hairline
- * that says the field ends here.
- */
 [data-mdx-link-editor] button {
     flex: 0 0 auto;
-    padding: 0.2rem 0.45rem;
+    padding: 0.22rem 0.5rem;
     border: 0;
-    border-radius: 0.35rem;
+    border-radius: var(--mdx-control-radius);
     background: transparent;
     color: var(--color-base-content);
     cursor: pointer;
     font-family: var(--mdx-ui-font);
     font-size: 0.78rem;
     white-space: nowrap;
+    transition: background-color var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
 [data-mdx-link-editor] button:first-of-type {
     margin-left: 0.25rem;
     border-left: 1px solid var(--mdx-separator);
-    border-radius: 0 0.35rem 0.35rem 0;
-    padding-left: 0.5rem;
+    border-radius: 0 var(--mdx-control-radius) var(--mdx-control-radius) 0;
+    padding-left: 0.55rem;
 }
 
 [data-mdx-link-editor] button:hover {
-    background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    background: var(--mdx-control-hover-bg);
 }
 
+/*
+ * Headings.
+ */
 [data-mdx-markdown-editor] :is(h1,h2,h3,h4,h5,h6) {
     font-weight: 650;
-    letter-spacing: 0;
-    line-height: 1.28;
-    margin: 1.55rem 0 0.55rem;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+    margin: 1.65rem 0 0.55rem;
 }
 
 [data-mdx-markdown-editor] h1 {
     font-size: 1.72rem;
+    letter-spacing: -0.02em;
 }
 
 [data-mdx-markdown-editor] h2 {
-    font-size: 1.38rem;
+    font-size: 1.36rem;
+    letter-spacing: -0.015em;
 }
 
 [data-mdx-markdown-editor] h3 {
-    font-size: 1.18rem;
+    font-size: 1.16rem;
 }
 
 [data-mdx-markdown-editor] h4 {
-    font-size: 1.04rem;
+    font-size: 1.03rem;
 }
 
 [data-mdx-markdown-editor] h5 {
-    font-size: 1rem;
+    font-size: 0.98rem;
 }
 
 [data-mdx-markdown-editor] h6 {
-    color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
+    color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
     font-size: 0.875rem;
 }
 
+/*
+ * Blockquotes & keyboard caps.
+ */
 [data-mdx-markdown-editor] blockquote {
-    border-left: 3px solid var(--mdx-separator);
-    color: color-mix(in srgb, var(--color-base-content) 82%, transparent);
-    margin: 0.9rem 0;
-    padding: 0.25rem 0 0.25rem 1rem;
+    border-left: 3px solid color-mix(in srgb, var(--color-base-content) 18%, transparent);
+    color: color-mix(in srgb, var(--color-base-content) 80%, transparent);
+    margin: 0.95rem 0;
+    padding: 0.2rem 0 0.2rem 1rem;
 }
 
 [data-mdx-markdown-editor] blockquote > :first-child {
@@ -836,308 +1177,158 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
 }
 
 [data-mdx-markdown-editor] kbd {
-    background: var(--color-base-200);
-    border: 1px solid var(--color-base-300);
-    border-bottom-color: color-mix(in srgb, var(--color-base-content) 22%, transparent);
+    background: var(--mdx-code-bg);
+    border: 1px solid var(--mdx-field-border);
+    border-bottom-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
     border-radius: 5px;
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-base-content) 12%, transparent);
-    cursor: text;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.85em;
-    outline: 0 solid transparent;
-    padding: 0.08rem 0.32rem;
-    transition:
-        background-color 120ms ease,
-        border-color 120ms ease,
-        box-shadow 120ms ease;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-base-content) 10%, transparent);
+    font-family: var(--mdx-mono-font);
+    font-size: 0.84em;
+    padding: 0.08rem 0.34rem;
 }
 
-[data-mdx-markdown-editor] kbd:hover {
-    background: var(--color-base-100);
-    border-color: color-mix(in srgb, var(--color-primary) 48%, var(--color-base-300));
-    box-shadow:
-        inset 0 -1px 0 color-mix(in srgb, var(--color-base-content) 12%, transparent),
-        0 0 0 2px color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
-
-[data-mdx-markdown-editor] kbd:focus-within {
-    border-color: var(--color-primary);
-    box-shadow:
-        inset 0 -1px 0 color-mix(in srgb, var(--color-base-content) 12%, transparent),
-        0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
-}
-
-.mdx-inline-html-preview {
-    background: transparent;
-    border: 0;
-    color: inherit;
-    cursor: text;
-    font: inherit;
-    padding: 0;
-}
-
-.mdx-inline-html-preview:hover kbd,
-.mdx-inline-html-preview:focus-visible kbd {
-    background: var(--color-base-100);
-    border-color: color-mix(in srgb, var(--color-primary) 48%, var(--color-base-300));
-    box-shadow:
-        inset 0 -1px 0 color-mix(in srgb, var(--color-base-content) 12%, transparent),
-        0 0 0 2px color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
-
-.mdx-inline-html-control {
-    border: 1px solid var(--color-primary);
-    border-radius: 5px;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 16%, transparent);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92em;
-    min-width: 11rem;
-    padding: 0.1rem 0.32rem;
-}
-
-.mdx-inline-html-fallback {
-    background: var(--color-base-200);
-    border: 1px solid var(--color-base-300);
-    border-radius: 5px;
-    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.85em;
-    padding: 0.08rem 0.32rem;
-}
-
-/* 行内 HTML 渲染样式 */
-.mdx-inline-html-rendered {
-    display: inline;
-}
-
-.mdx-inline-html-rendered kbd {
-    background: var(--color-base-200);
-    border: 1px solid var(--color-base-300);
-    border-radius: 3px;
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-base-content) 8%, transparent);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92em;
-    padding: 0.1em 0.4em;
-}
-
-.mdx-inline-html-rendered mark {
-    background: color-mix(in srgb, var(--color-warning) 40%, transparent);
-    padding: 0.1em 0.2em;
-    border-radius: 2px;
-}
-
-.mdx-inline-html-rendered sup,
-.mdx-inline-html-rendered sub {
-    font-size: 0.75em;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-}
-
-.mdx-inline-html-rendered sup {
-    top: -0.5em;
-}
-
-.mdx-inline-html-rendered sub {
-    bottom: -0.25em;
-}
-
-.mdx-inline-html-rendered abbr {
-    border-bottom: 1px dotted var(--color-base-content);
-    cursor: help;
-    text-decoration: none;
-}
-
-.mdx-inline-html-rendered cite {
-    font-style: italic;
-}
-
-.mdx-inline-html-rendered var {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-style: italic;
-}
-
-.mdx-inline-html-rendered samp {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.9em;
-}
-
-.mdx-inline-html-rendered time {
-    font-variant-numeric: tabular-nums;
-}
-
-.mdx-inline-html-rendered small {
-    font-size: 0.85em;
-}
-
+/*
+ * Callouts (`packages/mdx-editor/syntax/milkdown/callout/node-view.ts`).
+ */
 [data-mdx-markdown-editor] .mdx-callout {
     --mdx-callout-color: var(--color-info);
-    background: color-mix(in srgb, var(--mdx-callout-color) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--mdx-callout-color) 28%, transparent);
-    border-left: 4px solid var(--mdx-callout-color);
-    border-radius: 7px;
-    margin: 0.95rem 0;
+    background: color-mix(in srgb, var(--mdx-callout-color) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mdx-callout-color) 20%, transparent);
+    border-left: 3.5px solid var(--mdx-callout-color);
+    border-radius: var(--mdx-radius-tab);
+    margin: 1rem 0;
     max-width: 100%;
-    padding: 0.75rem 0.875rem;
+    padding: 0.75rem 0.95rem;
     position: relative;
 }
 
-[data-mdx-markdown-editor] [data-mdx-callout-kind="TIP"] {
-    --mdx-callout-color: #0f766e;
+[data-mdx-markdown-editor] .mdx-callout[data-callout-kind="TIP"] {
+    --mdx-callout-color: var(--color-success);
 }
 
-[data-mdx-markdown-editor] [data-mdx-callout-kind="IMPORTANT"] {
+[data-mdx-markdown-editor] .mdx-callout[data-callout-kind="IMPORTANT"] {
     --mdx-callout-color: var(--color-primary);
 }
 
-[data-mdx-markdown-editor] [data-mdx-callout-kind="WARNING"] {
+[data-mdx-markdown-editor] .mdx-callout[data-callout-kind="WARNING"] {
     --mdx-callout-color: var(--color-warning);
 }
 
-[data-mdx-markdown-editor] [data-mdx-callout-kind="CAUTION"] {
+[data-mdx-markdown-editor] .mdx-callout[data-callout-kind="CAUTION"] {
     --mdx-callout-color: var(--color-error);
 }
 
 [data-mdx-markdown-editor] .mdx-callout-header {
-    align-items: baseline;
+    align-items: center;
     color: var(--mdx-callout-color);
     display: flex;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    gap: 0.5rem;
-    letter-spacing: 0;
-    line-height: 1.35;
+    gap: 0.45rem;
     margin-bottom: 0.45rem;
 }
 
-[data-mdx-markdown-editor] .mdx-callout-title {
-    color: var(--color-base-content);
-    font-weight: 600;
+[data-mdx-markdown-editor] .mdx-callout-kind {
+    background: color-mix(in srgb, var(--mdx-callout-color) 12%, transparent);
+    border: 1px solid transparent;
+    border-radius: var(--mdx-radius-selection);
+    color: var(--mdx-callout-color);
+    field-sizing: content;
+    font-family: var(--mdx-ui-font);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    min-width: 2.25rem;
+    max-width: 9rem;
+    outline: none;
+    padding: 0.08rem 0.38rem;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        border-color var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
-[data-mdx-markdown-editor] .mdx-callout-content > :first-child {
+[data-mdx-markdown-editor] .mdx-callout-kind:focus {
+    background: var(--mdx-island-bg);
+    border-color: color-mix(in srgb, var(--mdx-callout-color) 55%, transparent);
+}
+
+[data-mdx-markdown-editor] .mdx-callout-title {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--mdx-radius-selection);
+    color: var(--color-base-content);
+    flex: 1 1 auto;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    min-width: 0;
+    outline: none;
+    padding: 0.08rem 0.3rem;
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        border-color var(--mdx-dur-fast) var(--mdx-ease-out);
+}
+
+[data-mdx-markdown-editor] .mdx-callout-title:focus {
+    background: var(--mdx-island-bg);
+    border-color: var(--mdx-field-border-focus);
+}
+
+[data-mdx-markdown-editor] .mdx-callout-body > :first-child {
     margin-top: 0;
 }
 
-[data-mdx-markdown-editor] .mdx-callout-content > :last-child {
+[data-mdx-markdown-editor] .mdx-callout-body > :last-child {
     margin-bottom: 0;
 }
 
-[data-mdx-markdown-editor] .mdx-callout-controls {
-    display: flex;
-    gap: 0.25rem;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    right: 0.5rem;
-    top: 0.5rem;
-    transition: opacity 120ms ease;
-}
-
-[data-mdx-markdown-editor] .mdx-callout:hover .mdx-callout-controls,
-[data-mdx-markdown-editor] .mdx-callout:focus-within .mdx-callout-controls {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-[data-mdx-markdown-editor] .mdx-callout-controls select,
-[data-mdx-markdown-editor] .mdx-callout-controls input {
-    background: var(--color-base-100);
-    border: 1px solid var(--color-base-300);
-    color: var(--color-base-content);
-    font-size: 0.75rem;
-    height: 1.75rem;
-    padding: 0 0.4rem;
-}
-
+/*
+ * Horizontal rule & tables.
+ */
 [data-mdx-markdown-editor] hr {
     border: 0;
     border-top: 1px solid var(--mdx-separator);
-    margin: 1.4rem 0;
+    margin: 1.5rem 0;
 }
 
-[data-mdx-markdown-editor] .mdx-table-wrapper {
-    display: inline-block;
-    margin: 0.95rem 0;
-    max-width: 100%;
-    overflow-x: auto;
-    position: relative;
-    vertical-align: top;
-}
-
-[data-mdx-markdown-editor] .mdx-table-controls {
-    display: flex;
-    gap: 0.25rem;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    right: 0.35rem;
-    top: 0.35rem;
-    transition: opacity 120ms ease;
-    z-index: 1;
-}
-
-[data-mdx-markdown-editor] .mdx-table-wrapper:hover .mdx-table-controls,
-[data-mdx-markdown-editor] .mdx-table-wrapper:focus-within .mdx-table-controls {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-[data-mdx-markdown-editor] .mdx-table-control-button {
-    align-items: center;
-    background: color-mix(in srgb, var(--color-base-100) 92%, transparent);
-    border: 1px solid var(--color-base-300);
-    color: var(--color-base-content);
-    cursor: pointer;
-    display: inline-flex;
-    height: 1.75rem;
-    justify-content: center;
-    padding: 0;
-    width: 1.75rem;
-}
-
-[data-mdx-markdown-editor] .mdx-table-control-button:hover,
-[data-mdx-markdown-editor] .mdx-table-control-button:focus-visible {
-    background: var(--color-base-200);
-}
-
-[data-mdx-markdown-editor] .mdx-table-control-button:disabled {
-    color: color-mix(in srgb, var(--color-base-content) 35%, transparent);
-    cursor: not-allowed;
-}
-
-[data-mdx-markdown-editor] .mdx-table-control-button:disabled:hover {
-    background: color-mix(in srgb, var(--color-base-100) 92%, transparent);
-}
-
-[data-mdx-markdown-editor] .mdx-table-control-button svg {
-    height: 1rem;
-    width: 1rem;
-}
-
-[data-mdx-markdown-editor] .mdx-table-node,
-[data-mdx-markdown-editor] tabletable {
-    border-collapse: collapse;
+[data-mdx-markdown-editor] table {
+    border-collapse: separate;
     border-spacing: 0;
-    margin: 0;
+    border: 1px solid var(--mdx-separator);
+    border-radius: var(--mdx-radius-tab);
+    margin: 1rem 0;
     max-width: 100%;
-    width: max-content;
+    overflow: hidden;
+    width: auto;
 }
 
 [data-mdx-markdown-editor] th,
 [data-mdx-markdown-editor] td {
-    border: 1px solid var(--mdx-separator);
+    border-bottom: 1px solid var(--mdx-separator);
+    border-right: 1px solid var(--mdx-separator);
     min-width: 6rem;
-    padding: 0.45rem 0.6rem;
+    padding: 0.5rem 0.72rem;
     text-align: left;
     vertical-align: top;
 }
 
+[data-mdx-markdown-editor] th:last-child,
+[data-mdx-markdown-editor] td:last-child {
+    border-right: 0;
+}
+
+[data-mdx-markdown-editor] tr:last-child td {
+    border-bottom: 0;
+}
+
 [data-mdx-markdown-editor] th {
     background: var(--mdx-code-bg);
+    font-size: 0.9em;
     font-weight: 600;
 }
 
+/*
+ * Lists & task items.
+ */
 [data-mdx-markdown-editor] ul,
 [data-mdx-markdown-editor] ol {
     margin: 0.72rem 0;
@@ -1153,18 +1344,11 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
 }
 
 [data-mdx-markdown-editor] ul ul ul {
-    /*
-     * The cycle returns to `disc` rather than reaching for `square`, which is
-     * the heaviest mark in the set and would land on the *least* important
-     * level. Depth is already carried by indentation; a marker only has to
-     * differ from the one directly above it.
-     */
     list-style: disc;
 }
 
-/* The markers carry no meaning of their own, so they recede. */
 [data-mdx-markdown-editor] li::marker {
-    color: color-mix(in srgb, var(--color-base-content) 45%, transparent);
+    color: color-mix(in srgb, var(--color-base-content) 42%, transparent);
 }
 
 [data-mdx-markdown-editor] ol {
@@ -1175,79 +1359,80 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
     margin: 0.25rem 0;
 }
 
-/*
- * A list item's text is a paragraph node, so without this every item carries
- * full paragraph spacing and a tight list reads as a loose one.
- */
 [data-mdx-markdown-editor] li > p {
     margin: 0;
 }
 
 [data-mdx-markdown-editor] li[data-item-type="task"] {
-    display: flex;
-    gap: 0.5rem;
     list-style: none;
-    margin: 0.25rem 0;
+    margin: 0.28rem 0;
+    padding-left: 1.55em;
+    position: relative;
 }
 
-[data-mdx-markdown-editor] .mdx-task-item-control {
-    display: inline-flex;
-    flex: 0 0 auto;
-    padding-top: 0.15rem;
+[data-mdx-markdown-editor] li[data-item-type="task"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.34em;
+    width: 1.02em;
+    height: 1.02em;
+    border-radius: var(--mdx-radius-selection);
+    border: 1.5px solid color-mix(in srgb, var(--color-base-content) 34%, transparent);
+    background: var(--mdx-island-bg);
+    transition:
+        background-color var(--mdx-dur-fast) var(--mdx-ease-out),
+        border-color var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
-[data-mdx-markdown-editor] .mdx-task-item-content {
-    flex: 1 1 auto;
-    min-width: 0;
+[data-mdx-markdown-editor] li[data-item-type="task"][data-checked="true"]::before {
+    background: var(--mdx-accent-fill);
+    border-color: var(--mdx-accent-fill);
 }
 
-[data-mdx-source-mode] {
-    min-height: calc(100vh - 12rem);
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: inherit;
+[data-mdx-markdown-editor] li[data-item-type="task"][data-checked="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0.33em;
+    top: 0.52em;
+    width: 0.34em;
+    height: 0.56em;
+    border-right: 1.8px solid var(--color-primary-content);
+    border-bottom: 1.8px solid var(--color-primary-content);
+    transform: rotate(42deg);
+}
+
+[data-mdx-markdown-editor] li[data-item-type="task"][data-checked="true"] > p:first-child {
+    color: color-mix(in srgb, var(--color-base-content) 54%, transparent);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--color-base-content) 34%, transparent);
 }
 
 /*
- * Once the diagram is drawn, the fence it was drawn from says the same thing a
- * second time, in the language the picture was made from — so it goes away.
- *
- * It comes back the instant the selection is inside the block, because that
- * source is the only place a diagram can be changed: pressing the diagram is
- * what puts the caret there, and arriving with the keyboard or landing there
- * from a search does the same. A diagram that failed to draw never carries the
- * rendered mark at all, so a broken fence always stays on screen.
+ * Mermaid diagrams: source collapses once rendered and returns while focused.
  */
 [data-mdx-mermaid-rendered]:not([data-mdx-mermaid-editing])
     [data-mdx-mermaid-source] {
     display: none;
 }
 
-/* Offered only where the press leads somewhere: a surface nobody can edit has
- * no caret to hand over. */
 .ProseMirror[contenteditable="true"]
     [data-mdx-mermaid-rendered]:not([data-mdx-mermaid-editing])
     [data-mdx-mermaid-preview] {
     cursor: pointer;
 }
 
-/*
- * An empty frame is not a diagram. The preview is empty before the first render
- * finishes and again whenever one fails, and a bordered blank box in either case
- * reads as something that broke rather than something that has not happened.
- */
 .mdx-mermaid-preview:empty {
     display: none;
 }
 
 .mdx-mermaid-preview {
-    border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
-    border-radius: 6px;
-    background: var(--color-base-100);
-    margin: 0.5rem 0;
+    border: 1px solid var(--mdx-separator);
+    border-radius: var(--mdx-radius-tab);
+    background: var(--mdx-island-bg);
+    margin: 0.75rem 0;
     overflow-x: auto;
-    padding: 0.75rem;
+    padding: 0.9rem;
     position: relative;
 }
 
@@ -1256,215 +1441,165 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
     font-size: 0.875rem;
 }
 
-.mdx-math-node {
-    display: inline-block;
+/*
+ * Math formulas (`packages/mdx-editor/syntax/milkdown/math/node-view.ts`).
+ */
+[data-mdx-markdown-editor] .mdx-math-inline {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    border-radius: var(--mdx-radius-selection);
+    padding: 0 0.14rem;
+    transition: background-color var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
-.mdx-math-node:not(.mdx-math-inline) {
+[data-mdx-markdown-editor] .mdx-math-inline:hover {
+    background: var(--mdx-control-hover-bg);
+}
+
+[data-mdx-markdown-editor] .mdx-math-block {
+    background: var(--mdx-card-bg);
+    border: 1px solid var(--mdx-separator);
+    border-radius: var(--mdx-radius-tab);
     display: block;
-    margin: 0.75rem 0;
+    margin: 1rem 0;
+    overflow: hidden;
 }
 
-.mdx-math-preview {
+[data-mdx-markdown-editor] .mdx-math-preview {
     cursor: text;
 }
 
-.mdx-math-control {
-    display: block;
-    margin-top: 0.5rem;
+[data-mdx-markdown-editor] .mdx-math-block .mdx-math-preview {
+    overflow-x: auto;
+    padding: 0.9rem 1rem;
+    text-align: center;
 }
 
-.mdx-math-inline .mdx-math-control {
+[data-mdx-markdown-editor] .mdx-math-block pre.mdx-math-source {
+    border: 0;
+    border-top: 1px solid var(--mdx-separator);
+    border-radius: 0;
+    font-size: 0.84rem;
+    margin: 0;
+    padding: 0.55rem 0.9rem;
+}
+
+[data-mdx-markdown-editor] .mdx-math-inline .mdx-math-source {
+    background: var(--mdx-island-bg);
+    border: 1px solid var(--mdx-field-border-focus);
+    border-radius: var(--mdx-radius-selection);
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
+    color: var(--color-base-content);
+    font-family: var(--mdx-mono-font);
+    font-size: 0.88em;
+    min-width: 8rem;
+    outline: none;
+    padding: 0.08rem 0.35rem;
+}
+
+[data-mdx-markdown-editor] .mdx-math-source-fallback {
+    font-family: var(--mdx-mono-font);
+    font-size: 0.88em;
+}
+
+[data-mdx-markdown-editor] .mdx-math-error {
+    color: var(--color-error);
     display: inline-block;
-    margin-left: 0.35rem;
-    margin-top: 0;
-    vertical-align: baseline;
+    font-size: 0.8rem;
+    margin-left: 0.45rem;
 }
 
-.mdx-math-inline input {
-    border: 1px solid var(--color-base-300);
-    border-radius: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92em;
-    padding: 0.1rem 0.25rem;
-}
-
-.mdx-footnote-label {
-    color: color-mix(in srgb, var(--color-base-content) 68%, transparent);
-    font-size: 0.82rem;
-    margin-right: 0.5rem;
-    vertical-align: baseline;
-}
-
-.mdx-footnote-label-preview {
-    background: var(--color-base-200);
-    border: 1px solid var(--color-base-300);
-    border-radius: 999px;
-    cursor: text;
-    padding: 0.08rem 0.45rem;
-}
-
-.mdx-footnote-label-editing input {
-    border: 1px solid var(--color-base-300);
-    border-radius: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.92rem;
-    max-width: 12rem;
-    padding: 0.1rem 0.25rem;
-}
-
-.mdx-footnote-ref {
+/*
+ * Footnote references (`packages/mdx-editor/syntax/milkdown/footnote/index.ts`).
+ */
+[data-mdx-markdown-editor] .mdx-footnote-reference {
     background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 26%, transparent);
     border-radius: 999px;
-    color: color-mix(in srgb, var(--color-primary) 82%, var(--color-base-content));
-    font-size: 0.68em;
+    color: color-mix(in srgb, var(--color-primary) 86%, var(--color-base-content));
+    cursor: pointer;
+    font-size: 0.7em;
     font-weight: 600;
     line-height: 1;
-    margin-inline: 0.12rem;
-    padding: 0.02rem 0.3rem;
+    margin-inline: 0.14rem;
+    padding: 0.06rem 0.34rem;
     vertical-align: super;
+    transition: background-color var(--mdx-dur-fast) var(--mdx-ease-out);
 }
 
-.mdx-footnote-content {
-    display: inline;
+[data-mdx-markdown-editor] .mdx-footnote-reference:hover {
+    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
-.mdx-source-fallback {
-    margin: 0.75rem 0;
+/*
+ * Preserved raw HTML & inline source nodes
+ * (`packages/mdx-editor/syntax/milkdown/source-preservation/node-views.ts`).
+ */
+[data-mdx-markdown-editor] .mdx-html-source {
+    margin: 0.85rem 0;
 }
 
-.mdx-source-fallback-preview {
-    background: transparent;
-    border: 0;
-    color: inherit;
-    cursor: text;
-    display: block;
-    font-family: inherit;
-    line-height: 1.5;
+[data-mdx-markdown-editor] .mdx-source-preview {
     overflow-x: auto;
-    padding: 0;
-    text-align: left;
-    width: 100%;
 }
 
-.mdx-source-fallback-preview:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
-    outline-offset: 2px;
+[data-mdx-markdown-editor] .mdx-source-preview details {
+    border: 1px solid var(--mdx-separator);
+    border-radius: var(--mdx-radius-tab);
+    padding: 0.55rem 0.9rem;
 }
 
-.mdx-source-fallback-preview * {
-    pointer-events: none;
-}
-
-.mdx-source-fallback-preview summary,
-.mdx-source-fallback-preview summary * {
-    pointer-events: auto;
-}
-
-.mdx-source-fallback textarea,
-.mdx-mermaid-node textarea,
-.mdx-math-node textarea {
-    width: 100%;
-    min-height: 6rem;
-    resize: vertical;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-/* 块级 HTML 样式 */
-.mdx-html-block {
-    margin: 0.75rem 0;
-}
-
-.mdx-html-block-preview {
-    background: transparent;
-    border: 0;
-    color: inherit;
-    cursor: default;
-    display: block;
-    font-family: inherit;
-    line-height: 1.5;
-    overflow-x: auto;
-    padding: 0;
-    text-align: left;
-    width: 100%;
-}
-
-.mdx-html-block-preview:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
-    outline-offset: 2px;
-}
-
-.mdx-html-block-preview details {
-    border: 1px solid var(--color-base-300);
-    border-radius: 6px;
-    padding: 0.5rem 1rem;
-}
-
-.mdx-html-block-preview details summary {
+[data-mdx-markdown-editor] .mdx-source-preview details summary {
     cursor: pointer;
     font-weight: 600;
-    margin: -0.5rem -1rem;
-    padding: 0.5rem 1rem;
     user-select: none;
 }
 
-.mdx-html-block-preview details[open] summary {
-    border-bottom: 1px solid var(--color-base-300);
-    margin-bottom: 0.5rem;
+[data-mdx-markdown-editor] .mdx-source-preview-error {
+    color: var(--color-error);
+    font-size: 0.82rem;
 }
 
-.mdx-html-block-preview details summary::-webkit-details-marker {
-    display: none;
+[data-mdx-markdown-editor] .mdx-inline-source {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    vertical-align: baseline;
 }
 
-.mdx-html-block-preview details summary::before {
-    content: "▶";
-    display: inline-block;
-    margin-right: 0.5rem;
-    transition: transform 0.2s;
+[data-mdx-markdown-editor] .mdx-inline-source-input {
+    background: var(--mdx-code-bg);
+    border: 1px solid var(--mdx-field-border);
+    border-radius: var(--mdx-radius-selection);
+    color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
+    font-family: var(--mdx-mono-font);
+    font-size: 0.84em;
+    min-width: 4rem;
+    outline: none;
+    padding: 0.05rem 0.32rem;
 }
 
-.mdx-html-block-preview details[open] summary::before {
-    transform: rotate(90deg);
-}
-
-.mdx-html-block-editor {
-    width: 100%;
-    min-height: 8rem;
-    resize: vertical;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    padding: 0.5rem;
-    border: 1px solid var(--color-primary);
-    border-radius: 5px;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 16%, transparent);
+[data-mdx-markdown-editor] .mdx-inline-source-input:focus {
+    background: var(--mdx-island-bg);
+    border-color: var(--mdx-field-border-focus);
+    box-shadow: 0 0 0 2px var(--mdx-focus-ring);
 }
 
 /*
  * Printing, and therefore "export as PDF".
- *
- * The document on paper is the document on screen: the same renderer, the same
- * stylesheet, the same fonts. What changes is that a window's furniture goes
- * away and the layout stops being a window — no fixed rows, no panes with their
- * own scrollbars, no measure holding the text to a readable column in the middle
- * of a wide screen, because the page is already that column.
- *
- * This replaced a second layout engine and a hand-written PDF writer. Every rule
- * those had to grow one at a time — paragraph spacing, list markers, table
- * lines, code backgrounds, page breaks — is already in the stylesheet above.
  */
 @media print {
-    /*
-     * Print in ink on white, whatever theme the window is in. A dark theme
-     * printed as written would be light text on a white page.
-     */
     :root {
         --color-base-100: #ffffff;
         --color-base-200: #ffffff;
         --color-base-300: #f2f2f2;
         --color-base-content: #111111;
+        --mdx-frame-bg: #ffffff;
+        --mdx-island-bg: #ffffff;
         --mdx-chrome-bg: #ffffff;
         --mdx-sidebar-bg: #ffffff;
+        --mdx-surface-bg: #ffffff;
         --mdx-content-bg: #ffffff;
         --mdx-separator: #d8d8d8;
         --mdx-code-bg: #f4f4f5;
@@ -1472,13 +1607,6 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         --mdx-selection-bg: transparent;
     }
 
-    /*
-     * No background image on paper.
-     *
-     * Overriding the rule rather than the variable: the image is set as an
-     * inline custom property on the root element, and an inline style outranks
-     * every selector including this one's.
-     */
     html[data-mdx-bg="cover"] [data-mdx-content-surface],
     html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         background-image: none;
@@ -1495,13 +1623,9 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         background: #ffffff;
     }
 
-    /*
-     * Every wrapper between the window and the document is sized for a window.
-     * On paper they are one flow, so each is unwrapped: laid out as a block, as
-     * tall as its content, and not scrolling anything.
-     */
     [data-mdx-window-layout],
     [data-mdx-window-layout] > *,
+    [data-mdx-island],
     [data-mdx-document-shell],
     [data-mdx-document-shell] > *,
     [data-mdx-editor-column],
@@ -1514,28 +1638,24 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         max-height: none !important;
         overflow: visible !important;
         background: transparent !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
     }
 
-    /*
-     * The window's furniture. None of it is part of the document.
-     *
-     * After the unwrapping above on purpose: both are `!important` at the same
-     * specificity, so the last rule wins, and hiding has to be the one that
-     * does. With these first, the toolbar and the sidebar printed as the
-     * document's opening lines.
-     */
+    [data-document-editor-grid] {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    [data-mdx-print-hide],
     [data-mdx-workspace-toolbar],
     [data-mdx-workspace-navigator],
     [data-mdx-workspace-main-tabs],
     [data-mdx-document-toolbar],
     [data-mdx-document-shell] aside,
     [data-mdx-document-status-bar],
-    /*
-     * The fence behind a drawn diagram, whatever the caret happens to be doing.
-     * On screen the source comes back while the block is being edited; on paper
-     * nobody is editing, and printing the picture and its code together was
-     * never what anyone asked the printer for.
-     */
+    [data-mdx-find-bar],
+    [data-mdx-quick-open],
     [data-mdx-mermaid-rendered] [data-mdx-mermaid-source],
     [data-mdx-context-menu],
     [data-mdx-link-editor],
@@ -1544,11 +1664,6 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         display: none !important;
     }
 
-    /*
-     * The page is the measure. The screen's column and its generous bottom —
-     * which exists so the last line can be scrolled up — would print as a
-     * narrow strip followed by half a blank page.
-     */
     [data-mdx-markdown-editor] .ProseMirror {
         max-width: none;
         margin-inline: 0;
@@ -1556,7 +1671,6 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         padding: 0;
     }
 
-    /* Keep a heading with what it introduces, and keep a block whole. */
     [data-mdx-markdown-editor] h1,
     [data-mdx-markdown-editor] h2,
     [data-mdx-markdown-editor] h3,
@@ -1573,10 +1687,6 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         break-inside: avoid;
     }
 
-    /*
-     * A code block's ground carries its meaning, so it is printed rather than
-     * dropped as a background the printer is free to skip.
-     */
     [data-mdx-markdown-editor] pre,
     [data-mdx-markdown-editor] code,
     [data-mdx-markdown-editor] table th {
@@ -1584,7 +1694,6 @@ html[data-mdx-bg="tile"] [data-mdx-content-surface] {
         print-color-adjust: exact;
     }
 
-    /* Nothing on paper is focused, hovered or being edited. */
     [data-mdx-markdown-editor] *:focus,
     [data-mdx-markdown-editor] *:focus-visible {
         outline: none !important;

@@ -1,6 +1,5 @@
 "use client";
 
-import { Code2 } from "lucide-react";
 import { useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 
@@ -108,14 +107,14 @@ export function NoteList({
     };
     if (notes.length === 0) {
         return (
-            <div className="flex min-h-36 items-center">
+            <div className="flex h-full min-h-40 items-center justify-center pb-8">
                 <EmptyState title={emptyTitle} description={emptyDescription} />
             </div>
         );
     }
 
     return (
-        <ul data-mdx-note-list="" className="flex flex-col gap-1 p-2">
+        <ul data-mdx-note-list="" className="flex flex-col gap-0.5 px-1.5 py-1">
             {notes.map((note) => {
                 const active = note.path === activePath;
 
@@ -131,45 +130,27 @@ export function NoteList({
                             data-active={active ? "true" : undefined}
                             title={note.path}
                             onClick={() => onOpenNote(note.path)}
-                            className={[
-                                // The selected row is marked down its leading
-                                // edge as well as by its ground: a tinted card
-                                // on a tinted column is a difference you have to
-                                // go looking for.
-                                "flex w-full min-w-0 flex-col gap-1 rounded-[var(--mdx-panel-radius)] border-l-2 px-2.5 py-2 text-left transition-colors",
-                                active
-                                    ? "border-l-primary bg-base-100 shadow-[var(--mdx-raised-shadow)]"
-                                    : "border-l-transparent hover:bg-[var(--mdx-control-hover-bg)]",
-                            ].join(" ")}
+                            className="flex w-full min-w-0 flex-col gap-1 px-2.5 py-2 text-left"
                         >
-                            <div className="flex min-w-0 items-center gap-1.5">
-                                <Code2
-                                    aria-hidden="true"
-                                    className="h-3.5 w-3.5 shrink-0 text-base-content/40"
-                                />
-                                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-base-content">
+                            <div className="flex min-w-0 items-baseline justify-between gap-2">
+                                <span
+                                    className={[
+                                        "min-w-0 flex-1 truncate text-[13px]",
+                                        active
+                                            ? "font-semibold text-base-content"
+                                            : "font-medium text-base-content/90",
+                                    ].join(" ")}
+                                >
                                     {note.title}
                                 </span>
-                            </div>
-
-                            {/*
-                             * Two lines of prose, clipped. A note with none yet
-                             * keeps its row height so the list does not comb.
-                             */}
-                            {/*
-                             * Two lines, with the leading Chinese needs at this
-                             * size; the minimum height holds both so a note with
-                             * one line of prose does not make the list comb.
-                             */}
-                            <p className="line-clamp-2 min-h-10 text-[13px] leading-5 text-base-content/60">
-                                {note.excerpt}
-                            </p>
-
-                            <div className="flex min-w-0 justify-end">
-                                <span className="shrink-0 text-[11px] tabular-nums text-base-content/45">
+                                <span className="shrink-0 text-[10.5px] tabular-nums text-base-content/58">
                                     {formatRelativeTime(note.modifiedMs, nowMs)}
                                 </span>
                             </div>
+
+                            <p className="line-clamp-2 min-h-[2.25rem] text-[12px] leading-[1.5] text-base-content/68">
+                                {note.excerpt}
+                            </p>
                         </button>
                     </li>
                 );

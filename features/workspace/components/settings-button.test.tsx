@@ -91,7 +91,7 @@ describe("SettingsButton", () => {
 
     const saveButton = getButton("保存");
 
-    expect(saveButton.className).toContain("bg-primary");
+    expect(saveButton.className).toContain("bg-[var(--mdx-accent-fill)]");
     expect(saveButton.className).toContain("text-primary-content");
     expect(saveButton.className).not.toContain("bg-base-content");
   });

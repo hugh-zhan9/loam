@@ -57,6 +57,7 @@ interface FileTreePanelProps {
     onFocusChange: (path: string | null) => void;
     searchState: WorkspaceFullTextSearchState;
     collapsed: boolean;
+    embedded?: boolean;
     dispatch: (action: WorkspaceAction) => void;
     preferences: AppPreferences;
     activeTabPath: string | null;
@@ -98,6 +99,7 @@ export function FileTreePanel({
     onFocusChange,
     searchState,
     collapsed,
+    embedded = false,
     dispatch,
     preferences,
     activeTabPath,
@@ -721,12 +723,17 @@ export function FileTreePanel({
     }
     const emptyState = createFileTreeEmptyState({ searchActive });
 
+    const hasResizeHandle =
+        !embedded && Object.keys(resizeHandleProps).length > 0;
+
     return (
         <aside
-            // The sidebar sits on its own ground rather than the content's, so
-            // the boundary between them is a change of surface with a hairline
-            // on it — not a heavy rule doing the separating by itself.
-            className="relative h-full min-h-0 overflow-hidden border-r border-[var(--mdx-separator)] bg-[var(--mdx-sidebar-bg)]"
+            className={[
+                "relative h-full min-h-0 overflow-hidden",
+                embedded
+                    ? "bg-transparent"
+                    : "border-r border-[var(--mdx-separator)] bg-[var(--mdx-sidebar-bg)]",
+            ].join(" ")}
         >
             <div className="flex h-full min-h-0 flex-col">
                 {/*
@@ -838,6 +845,7 @@ export function FileTreePanel({
                                         node={node}
                                         depth={0}
                                         selectedPaths={selectedPaths}
+                                        activeTabPath={activeTabPath}
                                         expandedPaths={expandedPaths}
                                         searchActive={searchActive}
                                         onSelect={(selected, event) => {
@@ -942,10 +950,12 @@ export function FileTreePanel({
                 }}
             />
 
-            <div
-                {...resizeHandleProps}
-                className="absolute right-0 top-0 h-full w-1 cursor-col-resize bg-transparent hover:bg-primary/40"
-            />
+            {hasResizeHandle ? (
+                <div
+                    {...resizeHandleProps}
+                    className="absolute right-0 top-0 h-full w-1 cursor-col-resize bg-transparent hover:bg-primary/40"
+                />
+            ) : null}
         </aside>
     );
 }

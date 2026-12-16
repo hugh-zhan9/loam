@@ -18,7 +18,7 @@ export function DocumentStatusBar({ markdown }: { markdown: string }) {
     return (
         <footer
             data-mdx-document-status-bar=""
-            className="flex h-7 shrink-0 items-center gap-3 border-t border-[var(--mdx-separator)] bg-[var(--mdx-chrome-bg)] px-3 text-[11px] tabular-nums text-base-content/55"
+            className="flex h-[26px] shrink-0 items-center justify-end gap-3.5 border-t border-[var(--mdx-separator)] bg-transparent px-4 text-[11px] tabular-nums text-base-content/45 select-none"
         >
             <span>{stats.words} 词</span>
             <span>{stats.characters} 字符</span>

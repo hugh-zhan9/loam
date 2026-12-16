@@ -43,6 +43,21 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
     const menuRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
+        const previousFocus =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+        const enabledMenuItems = () =>
+            Array.from(
+                menuRef.current?.querySelectorAll<HTMLButtonElement>(
+                    '[role="menuitem"]:not([disabled])',
+                ) ?? [],
+            );
+
+        const focusTimer = window.setTimeout(() => {
+            enabledMenuItems()[0]?.focus();
+        }, 0);
+
         /**
          * Closes on a press outside the menu — and only outside it.
          *
@@ -67,7 +82,42 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
         const close = () => onClose();
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
                 onClose();
+                if (previousFocus?.isConnected) {
+                    previousFocus.focus();
+                }
+                return;
+            }
+            if (
+                event.key === "ArrowDown" ||
+                event.key === "ArrowUp" ||
+                event.key === "Home" ||
+                event.key === "End"
+            ) {
+                const enabled = enabledMenuItems();
+                if (enabled.length === 0) return;
+                event.preventDefault();
+                const currentIdx = enabled.findIndex(
+                    (item) => item === document.activeElement,
+                );
+                if (event.key === "Home") {
+                    enabled[0].focus();
+                    return;
+                }
+                if (event.key === "End") {
+                    enabled[enabled.length - 1].focus();
+                    return;
+                }
+                const delta = event.key === "ArrowDown" ? 1 : -1;
+                const nextIdx =
+                    currentIdx === -1
+                        ? delta > 0
+                            ? 0
+                            : enabled.length - 1
+                        : (currentIdx + delta + enabled.length) % enabled.length;
+                enabled[nextIdx].focus();
             }
         };
 
@@ -80,6 +130,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
         window.addEventListener("keydown", onKeyDown);
 
         return () => {
+            window.clearTimeout(focusTimer);
             window.removeEventListener("pointerdown", closeOnOutsidePress, {
                 capture: true,
             });
@@ -113,7 +164,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
             ref={menuRef}
             role="menu"
             data-mdx-context-menu=""
-            className="fixed z-30 rounded-lg bg-base-100 py-1 text-sm shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--color-base-content)_14%,transparent),0_12px_32px_-8px_color-mix(in_srgb,var(--color-base-content)_40%,transparent)]"
+            className="mdx-animate-popover fixed z-30 rounded-[var(--mdx-radius-tab)] bg-[var(--mdx-surface-bg)] p-1 text-[13px] shadow-[var(--mdx-float-shadow)]"
             style={{ left, top, minWidth: MENU_WIDTH }}
             // A right-click inside the menu should not open a second one.
             onContextMenu={(event) => event.preventDefault()}
@@ -121,7 +172,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
             {items.map((item) => (
                 <div key={item.label}>
                     {item.separatorBefore ? (
-                        <div className="my-1 border-t border-[var(--mdx-separator)]" />
+                        <div className="mx-1.5 my-1 border-t border-[var(--mdx-separator)]" />
                     ) : null}
                     <button
                         type="button"
@@ -129,10 +180,10 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
                         disabled={item.disabled}
                         title={item.disabled ? item.disabledReason : undefined}
                         className={[
-                            "block w-full whitespace-nowrap px-3 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:text-base-content/35",
+                            "block w-full whitespace-nowrap rounded-[var(--mdx-control-radius)] px-2.5 py-1.5 text-left outline-none transition-colors duration-[var(--mdx-dur-fast)] ease-[var(--mdx-ease-out)] disabled:cursor-not-allowed disabled:text-base-content/35",
                             item.destructive
-                                ? "text-error hover:bg-error/10 disabled:hover:bg-transparent"
-                                : "text-base-content/75 hover:bg-base-200 disabled:hover:bg-transparent",
+                                ? "text-error hover:bg-error/10 focus-visible:bg-error/10 disabled:hover:bg-transparent"
+                                : "text-base-content/85 hover:bg-[var(--mdx-control-hover-bg)] hover:text-base-content focus-visible:bg-[var(--mdx-control-hover-bg)] focus-visible:text-base-content disabled:hover:bg-transparent",
                         ].join(" ")}
                         onClick={select(item)}
                     >

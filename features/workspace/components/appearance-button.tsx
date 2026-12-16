@@ -1,7 +1,7 @@
 "use client";
 
-import { FolderOpen, ImagePlus, Plus, RefreshCw, Shirt, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, FolderOpen, ImagePlus, Palette, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import {
@@ -58,7 +58,7 @@ export function AppearanceButton() {
         active={open}
         aria-pressed={open}
         label="外观"
-        icon={<Shirt />}
+        icon={<Palette />}
         onClick={() => setOpen((current) => !current)}
       />
       {open ? <AppearancePanel onClose={() => setOpen(false)} /> : null}
@@ -73,18 +73,6 @@ function AppearancePanel({ onClose }: { onClose: () => void }) {
   const groups = useMemo(() => builtInThemesByAppearance(), []);
   const [draft, setDraft] = useState<ThemeDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
 
   /**
    * Saves the draft, then selects it.
@@ -593,9 +581,10 @@ function ThemeChoice({
         </span>
       </span>
       {selected ? (
-        <span aria-hidden="true" className="text-xs text-primary">
-          ✓
-        </span>
+        <Check
+          aria-hidden="true"
+          className="h-3.5 w-3.5 shrink-0 stroke-[2] text-primary"
+        />
       ) : null}
     </button>
   );
@@ -676,11 +665,21 @@ function ThemeSwatch({ themeId }: { themeId: string }) {
     <span
       data-theme={themeId}
       aria-hidden="true"
-      className="flex h-5 w-9 shrink-0 overflow-hidden border border-base-content/15"
+      className="flex h-7 w-11 shrink-0 gap-[2px] overflow-hidden rounded-[var(--mdx-control-radius)] border border-base-content/15 bg-base-200 p-[3px]"
     >
-      <span className="flex-1 bg-base-100" />
-      <span className="flex-1 bg-base-200" />
-      <span className="w-2 bg-primary" />
+      <span className="flex w-3 shrink-0 flex-col gap-[2px] rounded-[2px] bg-base-100 p-[2px]">
+        <span className="h-[2px] w-full rounded-full bg-base-content/25" />
+        <span className="h-[2px] w-2/3 rounded-full bg-primary/70" />
+        <span className="h-[2px] w-3/4 rounded-full bg-base-content/18" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-[2px] rounded-[2px] bg-base-100 p-[2.5px]">
+        <span className="flex items-center gap-[2px]">
+          <span className="h-[3px] w-3 rounded-[1px] bg-primary" />
+          <span className="h-[2px] w-2 rounded-[1px] bg-base-content/20" />
+        </span>
+        <span className="mt-[1px] h-[2px] w-4/5 rounded-full bg-base-content/65" />
+        <span className="h-[2px] w-3/5 rounded-full bg-base-content/30" />
+      </span>
     </span>
   );
 }

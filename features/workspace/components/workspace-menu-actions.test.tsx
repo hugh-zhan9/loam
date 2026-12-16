@@ -246,14 +246,19 @@ describe("the window's File menu actions", () => {
     );
   });
 
-  it("still saves the active tab with the sidebar collapsed", async () => {
+  it("still saves the active tab and keeps tree actions alive with the sidebar collapsed", async () => {
     panel.navigatorCollapsed = true;
 
     const actions = await mountWorkspace();
 
-    // The premise of the regression: with the sidebar collapsed there is no
-    // folder tree to publish anything.
-    expect(treeMounts).not.toHaveBeenCalled();
+    // The sidebar island is hidden visually while collapsed, yet stays mounted
+    // so both saveActiveTab and tree-backed actions like ⌘N / createMarkdownFile
+    // continue to work instead of silently unbinding.
+    const sidebar = host.querySelector('[data-mdx-island="sidebar"]');
+    expect(sidebar?.classList.contains("hidden")).toBe(true);
+    expect(sidebar?.getAttribute("aria-hidden")).toBe("true");
+    expect(treeMounts).toHaveBeenCalledTimes(1);
+    expect(typeof actions.createMarkdownFile).toBe("function");
 
     await act(async () => {
       await actions.saveActiveTab();

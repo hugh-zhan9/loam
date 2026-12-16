@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { FileDown, FileText, FolderOpen, Loader2, Paperclip, X } from "lucide-react";
 import {
@@ -123,7 +123,22 @@ function isMarkdown(path: string) {
     return /\.(?:md|markdown)$/i.test(path);
 }
 
-export function MarkdownImportControl({ rootPath, refresh }: { rootPath: string; refresh: () => Promise<void> }) {
+export interface MarkdownImportHandle {
+    choose: () => Promise<void>;
+}
+
+export const MarkdownImportControl = forwardRef<
+    MarkdownImportHandle,
+    {
+        rootPath: string;
+        refresh: () => Promise<void>;
+        hideTrigger?: boolean;
+        onPhaseChange?: (phase: "idle" | "scanning" | "applying") => void;
+    }
+>(function MarkdownImportControl(
+    { rootPath, refresh, hideTrigger = false, onPhaseChange },
+    ref,
+) {
     const [phase, setPhase] = useState<"idle" | "scanning" | "applying">("idle");
     const [dialog, setDialog] = useState<ImportDialog | null>(null);
     const [category, setCategory] = useState<Category>("add");
@@ -143,12 +158,16 @@ export function MarkdownImportControl({ rootPath, refresh }: { rootPath: string;
     }, []);
 
     useEffect(() => {
+        onPhaseChange?.(phase);
+    }, [onPhaseChange, phase]);
+
+    useEffect(() => {
         if (!dialogOpen) return;
         const trigger = triggerHostRef.current?.querySelector("button");
         return () => { trigger?.focus(); };
     }, [dialogOpen]);
 
-    async function choose() {
+    const choose = useCallback(async () => {
         if (locked.current) return;
         locked.current = true;
         setPhase("scanning");
@@ -169,14 +188,14 @@ export function MarkdownImportControl({ rootPath, refresh }: { rootPath: string;
             setDialog({ view: "preview", source, plan });
         } catch (error) {
             if (mountedRef.current) {
-                if (dialog) setDialogError(formatImportError(error));
+                if (dialogOpen) setDialogError(formatImportError(error));
                 else setPreviewError(formatImportError(error));
             }
         } finally {
             locked.current = false;
             if (mountedRef.current) setPhase("idle");
         }
-    }
+    }, [dialogOpen, rootPath]);
 
     function closeDialog() {
         if (locked.current) return;
@@ -229,13 +248,17 @@ export function MarkdownImportControl({ rootPath, refresh }: { rootPath: string;
         : item.note.toLowerCase().includes(keyword) || item.url.toLowerCase().includes(keyword)) : items;
     const outcome = dialog?.view === "outcome" ? dialog : null;
 
+    useImperativeHandle(ref, () => ({ choose }), [choose]);
+
     return <>
-        <span ref={triggerHostRef} className="inline-flex">
-            <IconButton label="导入 Markdown 文件夹"
-                title={phase === "scanning" ? "正在扫描要导入的文件夹…" : undefined}
-                icon={phase === "scanning" ? <Loader2 className="animate-spin" /> : <FileDown />}
-                disabled={busy} onClick={() => void choose()} />
-        </span>
+        {hideTrigger ? null : (
+            <span ref={triggerHostRef} className="inline-flex">
+                <IconButton label="导入 Markdown 文件夹"
+                    title={phase === "scanning" ? "正在扫描要导入的文件夹…" : undefined}
+                    icon={phase === "scanning" ? <Loader2 className="animate-spin" /> : <FileDown />}
+                    disabled={busy} onClick={() => void choose()} />
+            </span>
+        )}
         {success ? <Toast onDismiss={() => setSuccess("")}>{success}</Toast> : null}
         {previewError ? <div role="alert"
             className="fixed bottom-6 left-1/2 z-40 flex w-max max-w-[min(90vw,560px)] -translate-x-1/2 flex-wrap items-center gap-2 rounded-[var(--mdx-panel-radius)] bg-base-100 px-4 py-2 shadow-[var(--mdx-panel-shadow)] ring-1 ring-error/25">
@@ -340,7 +363,7 @@ export function MarkdownImportControl({ rootPath, refresh }: { rootPath: string;
             </DialogSurface>
         </DialogOverlay> : null}
     </>;
-}
+});
 
 function ImportFileRow({ path, detail }: { path: string; detail?: string }) {
     const Icon = isMarkdown(path) ? FileText : Paperclip;

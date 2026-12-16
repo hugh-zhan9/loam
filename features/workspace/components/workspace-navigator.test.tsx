@@ -59,9 +59,6 @@ describe("WorkspaceNavigator", () => {
             headings: [],
             onHeadingClick: vi.fn(),
             tree: <div data-testid="tree" />,
-            resizeHandleProps: {},
-            railWidth: 208,
-            railResizeHandleProps: { "data-testid": "rail-handle" },
             ...overrides,
         };
 
@@ -140,15 +137,13 @@ describe("WorkspaceNavigator", () => {
         expect(loading.onLoadMore).not.toHaveBeenCalled();
     });
 
-    it("draws the rail at the width it was given, with its own handle", () => {
-        render({ railWidth: 260 });
+    it("shows the file tree inside the unified sidebar when files tab is chosen", () => {
+        render({ tab: "files" });
 
-        const rail = host.querySelector<HTMLElement>("[aria-label='笔记分组']")
-            ?.parentElement;
-        expect(rail?.style.width).toBe("260px");
-        expect(
-            host.querySelector("[data-testid='rail-handle']"),
-        ).not.toBeNull();
+        expect(host.querySelector("[data-mdx-note-list]")).toBeNull();
+        const tree = host.querySelector<HTMLElement>("[data-testid='tree']");
+        expect(tree).not.toBeNull();
+        expect(tree?.parentElement?.classList.contains("hidden")).toBe(false);
     });
 
     it("shows the outline in place of the list when that tab is chosen", () => {

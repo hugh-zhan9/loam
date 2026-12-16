@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { FileText, Plus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { X } from "lucide-react";
 import { ContextMenu } from "../../../common/components/context-menu";
 import type { ContextMenuItem } from "../../../common/components/context-menu";
 import { IconButton } from "../../../common/components/ui-controls";
@@ -13,6 +13,8 @@ interface TabStripProps {
     activeTabId: string | null;
     dispatch: (action: WorkspaceAction) => void;
     onCloseTab: (tabId: string) => Promise<void>;
+    /** Opens a new note directly from the end of the tab strip. */
+    onCreateTab?: () => void;
     /** Shows the file where it lives, without opening it. */
     onRevealTab?: (tab: WorkspaceTab) => void;
     onCopyTabPath?: (tab: WorkspaceTab) => void;
@@ -21,40 +23,92 @@ interface TabStripProps {
     onCloseAllTabs?: () => void;
 }
 
-/** Where a right-click landed, and on which tab. */
 interface TabMenuState {
     tab: WorkspaceTab;
     x: number;
     y: number;
 }
 
+function parentFolderName(path: string): string | null {
+    const normalized = path.replace(/\\/g, "/");
+    const parts = normalized.split("/").filter(Boolean);
+    return parts.length >= 2 ? parts[parts.length - 2] : null;
+}
+
+/**
+ * Compact capsule tab strip living directly inside the 40px top bar of the
+ * main workspace island (no separate stacked tab bar, no bottom rule).
+ */
 export function TabStrip({
     tabs,
     activeTabId,
     dispatch,
     onCloseTab,
+    onCreateTab,
     onRevealTab,
     onCopyTabPath,
     onCloseOtherTabs,
     onCloseAllTabs,
 }: TabStripProps) {
+    const scrollerRef = useRef<HTMLDivElement | null>(null);
     const activeTabRef = useRef<HTMLDivElement | null>(null);
     const [menu, setMenu] = useState<TabMenuState | null>(null);
 
-    /**
-     * Keeps the active tab where it can be seen.
-     *
-     * A tab is activated from outside this strip as often as from inside it —
-     * the file tree, a wikilink, reopening a workspace — and in a strip that
-     * has overflowed, a tab scrolled out of sight reads as a file that did not
-     * open at all.
-     */
     useEffect(() => {
         activeTabRef.current?.scrollIntoView({
             block: "nearest",
             inline: "nearest",
         });
     }, [activeTabId]);
+
+    useEffect(() => {
+        const scroller = scrollerRef.current;
+        if (!scroller) return;
+
+        const updateOverflow = () => {
+            const left = scroller.scrollLeft > 2;
+            const right =
+                scroller.scrollLeft + scroller.clientWidth <
+                scroller.scrollWidth - 2;
+            if (left) {
+                scroller.dataset.overflowLeft = "true";
+            } else {
+                delete scroller.dataset.overflowLeft;
+            }
+            if (right) {
+                scroller.dataset.overflowRight = "true";
+            } else {
+                delete scroller.dataset.overflowRight;
+            }
+        };
+
+        updateOverflow();
+        scroller.addEventListener("scroll", updateOverflow, { passive: true });
+        if (typeof ResizeObserver === "undefined") {
+            return () => scroller.removeEventListener("scroll", updateOverflow);
+        }
+        const observer = new ResizeObserver(() => {
+            updateOverflow();
+            activeTabRef.current?.scrollIntoView({
+                block: "nearest",
+                inline: "nearest",
+            });
+        });
+        observer.observe(scroller);
+
+        return () => {
+            scroller.removeEventListener("scroll", updateOverflow);
+            observer.disconnect();
+        };
+    }, [tabs.length, activeTabId]);
+
+    const duplicateTitles = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const tab of tabs) {
+            counts.set(tab.title, (counts.get(tab.title) ?? 0) + 1);
+        }
+        return counts;
+    }, [tabs]);
 
     const openMenu = (
         tab: WorkspaceTab,
@@ -65,12 +119,6 @@ export function TabStrip({
         setMenu({ tab, x: event.clientX, y: event.clientY });
     };
 
-    /**
-     * What a right-click on a tab offers.
-     *
-     * The file's own actions first, then the tab's own: what to do with the
-     * document, and then what to do with the window's view of it.
-     */
     const menuItems = (tab: WorkspaceTab): ContextMenuItem[] => {
         const items: ContextMenuItem[] = [];
 
@@ -116,87 +164,120 @@ export function TabStrip({
     return (
         <div
             data-mdx-workspace-main-tabs=""
-            className="flex h-11 min-w-0 items-center overflow-hidden border-b border-[var(--mdx-separator)] bg-[var(--mdx-content-bg)] px-2"
+            data-tauri-drag-region
+            className="flex h-full min-w-0 flex-1 items-center gap-1 overflow-hidden select-none"
         >
             {tabs.length === 0 ? (
-                <div className="flex items-center px-2 text-sm text-base-content/55">
-                    未打开文件
+                <div
+                    data-tauri-drag-region
+                    className="pointer-events-none flex items-center px-2 text-xs text-base-content/55"
+                >
+                    未打开文档
                 </div>
             ) : (
-                <div className="flex min-w-0 gap-0.5 overflow-x-auto">
-                    {tabs.map((tab) => (
-                        <div
-                            key={tab.tabId}
-                            ref={
-                                activeTabId === tab.tabId
-                                    ? activeTabRef
-                                    : undefined
-                            }
-                            data-mdx-workspace-tab=""
-                            data-active={
-                                activeTabId === tab.tabId ? "true" : undefined
-                            }
-                            onContextMenu={(event) => openMenu(tab, event)}
-                            className={[
-                                // No border: the active tab is told apart by
-                                // its ground, the way a macOS tab is. A box
-                                // around every tab draws more lines than there
-                                // are distinctions to make.
-                                "group flex h-8 min-w-32 max-w-52 items-center rounded-[var(--mdx-control-radius)] text-[13px] transition-colors",
-                                activeTabId === tab.tabId
-                                    ? "bg-base-content/8 text-base-content"
-                                    : "text-base-content/60 hover:bg-base-content/4 hover:text-base-content/85",
-                            ].join(" ")}
-                        >
-                            <button
-                                type="button"
-                                className="min-w-0 flex-1 truncate py-1 pl-2.5 text-left"
-                                title={tab.path}
-                                onClick={() =>
-                                    dispatch({
-                                        type: "tab/activated",
-                                        tabId: tab.tabId,
-                                    })
-                                }
+                <div
+                    ref={scrollerRef}
+                    data-tauri-drag-region
+                    className="mdx-tab-scroller flex min-w-0 items-center gap-0.5 overflow-x-auto py-1"
+                >
+                    {tabs.map((tab, index) => {
+                        const active = activeTabId === tab.tabId;
+                        const prevActive =
+                            index > 0 && tabs[index - 1]?.tabId === activeTabId;
+                        const showDivider = index > 0 && !active && !prevActive;
+                        const folderHint =
+                            (duplicateTitles.get(tab.title) ?? 0) > 1
+                                ? parentFolderName(tab.path)
+                                : null;
+
+                        return (
+                            <div
+                                key={tab.tabId}
+                                className="flex shrink-0 items-center"
                             >
-                                {tab.title}
-                                {/*
-                                 * The unsaved marker is a dot, which a screen
-                                 * reader cannot announce. This says the same
-                                 * thing in the accessible name, so the state is
-                                 * not sighted-only.
-                                 */}
-                                {tab.dirty ? (
-                                    <span className="sr-only">（未保存）</span>
-                                ) : null}
-                            </button>
-                            {/*
-                             * One slot holds both the unsaved marker and the
-                             * close button, and the pointer swaps them. The
-                             * marker is where the button will be, so the tab
-                             * does not change width when either appears, and
-                             * an unsaved tab reads as a state rather than as an
-                             * asterisk stuck to its name.
-                             */}
-                            <span className="relative mr-1.5 flex h-5 w-5 shrink-0 items-center justify-center">
-                                {tab.dirty ? (
+                                {showDivider ? (
                                     <span
                                         aria-hidden="true"
-                                        title="未保存"
-                                        className="absolute h-[7px] w-[7px] rounded-full bg-base-content/45 transition-opacity group-hover:opacity-0"
+                                        className="mr-0.5 h-3 w-px shrink-0 bg-[var(--mdx-tab-divider)]"
                                     />
                                 ) : null}
-                                <IconButton
-                                    label={`关闭 ${tab.title}`}
-                                    icon={<X />}
-                                    className="h-5 min-w-5 rounded px-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
-                                    onClick={() => void onCloseTab(tab.tabId)}
-                                />
-                            </span>
-                        </div>
-                    ))}
+                                <div
+                                    ref={active ? activeTabRef : undefined}
+                                    data-mdx-workspace-tab=""
+                                    data-active={active ? "true" : undefined}
+                                    onContextMenu={(event) =>
+                                        openMenu(tab, event)
+                                    }
+                                    className="group flex h-[26px] min-w-[78px] max-w-[210px] items-center text-[12.5px]"
+                                >
+                                    <button
+                                        type="button"
+                                        className="flex min-w-0 flex-1 items-center gap-1.5 py-0.5 pl-2.5 pr-1 text-left outline-none"
+                                        title={tab.path}
+                                        onClick={() =>
+                                            dispatch({
+                                                type: "tab/activated",
+                                                tabId: tab.tabId,
+                                            })
+                                        }
+                                    >
+                                        <FileText
+                                            aria-hidden="true"
+                                            className={[
+                                                "h-3 w-3 shrink-0 stroke-[1.65]",
+                                                active
+                                                    ? "text-primary/85"
+                                                    : "text-base-content/45",
+                                            ].join(" ")}
+                                        />
+                                        <span className="min-w-0 truncate">
+                                            {tab.title}
+                                        </span>
+                                        {folderHint ? (
+                                            <span className="max-w-[64px] shrink-0 truncate text-[11px] font-normal text-base-content/56">
+                                                {folderHint}
+                                            </span>
+                                        ) : null}
+                                        {tab.dirty ? (
+                                            <span className="sr-only">
+                                                （未保存）
+                                            </span>
+                                        ) : null}
+                                    </button>
+                                    <span className="relative mr-1 flex h-5 w-5 shrink-0 items-center justify-center">
+                                        {tab.dirty ? (
+                                            <span
+                                                aria-hidden="true"
+                                                title="未保存"
+                                                className="absolute h-[6px] w-[6px] rounded-full bg-primary/75 transition-opacity duration-[var(--mdx-dur-fast)] group-hover:opacity-0"
+                                            />
+                                        ) : null}
+                                        <IconButton
+                                            size="xs"
+                                            label={`关闭 ${tab.title}`}
+                                            icon={<X />}
+                                            className="opacity-0 transition-opacity duration-[var(--mdx-dur-fast)] focus-visible:opacity-100 group-hover:opacity-100"
+                                            onClick={() =>
+                                                void onCloseTab(tab.tabId)
+                                            }
+                                        />
+                                    </span>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
+            {onCreateTab ? (
+                <IconButton
+                    size="sm"
+                    label="新建标签页"
+                    title="新建笔记"
+                    icon={<Plus />}
+                    className="shrink-0"
+                    onClick={onCreateTab}
+                />
+            ) : null}
             {menu ? (
                 <ContextMenu
                     x={menu.x}

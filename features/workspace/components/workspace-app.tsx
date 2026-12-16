@@ -596,38 +596,60 @@ function WorkspaceEmptyState({
     });
 
     return (
-        <div className="grid h-full min-h-0 grid-rows-[44px_minmax(0,1fr)]">
-            <header className="flex items-center justify-between border-b border-[var(--mdx-separator)] bg-base-200 px-3">
-                <div />
-                <div className="flex items-center gap-2">
-                    {canChooseWorkspace ? (
-                        <TextControlButton
-                            onClick={onChooseWorkspace}
-                            disabled={isLoading}
-                        >
-                            打开文件夹
-                        </TextControlButton>
-                    ) : (
-                        <div className="text-xs text-base-content/65">
-                            需要桌面版
-                        </div>
-                    )}
-                    <SettingsButton
-                        preferences={preferences}
-                        onPreferencesChange={onPreferencesChange}
-                    />
-                </div>
-            </header>
+        <div className="flex h-full min-h-0 flex-col bg-[var(--mdx-frame-bg)] p-[var(--mdx-island-margin)]">
+            <div
+                data-mdx-island="main"
+                className="flex min-h-0 flex-1 flex-col overflow-hidden"
+            >
+                <header
+                    data-tauri-drag-region
+                    className="flex h-[var(--mdx-window-toolbar-height)] shrink-0 items-center justify-between bg-[var(--mdx-chrome-bg)] px-2.5"
+                    style={{
+                        paddingLeft:
+                            "max(12px, calc(var(--mdx-traffic-light-inset) - var(--mdx-island-margin)))",
+                    }}
+                >
+                    <div
+                        data-tauri-drag-region
+                        className="pointer-events-none text-[12.5px] font-semibold tracking-[-0.01em] text-base-content/75"
+                    >
+                        Loam
+                    </div>
+                    <div
+                        data-tauri-drag-region
+                        className="flex items-center gap-1.5"
+                    >
+                        {canChooseWorkspace ? (
+                            <TextControlButton
+                                onClick={onChooseWorkspace}
+                                disabled={isLoading}
+                            >
+                                打开文件夹
+                            </TextControlButton>
+                        ) : (
+                            <div className="text-xs text-base-content/55">
+                                需要桌面版
+                            </div>
+                        )}
+                        <SettingsButton
+                            preferences={preferences}
+                            onPreferencesChange={onPreferencesChange}
+                        />
+                    </div>
+                </header>
 
-            <section className="flex min-h-0 items-center justify-center px-6">
-                <EmptyState
-                    title={emptyState.title}
-                    description={emptyState.description}
-                    actionLabel={emptyState.actionLabel}
-                    onAction={canChooseWorkspace ? onChooseWorkspace : undefined}
-                    actionDisabled={isLoading}
-                />
-            </section>
+                <section className="flex min-h-0 flex-1 items-center justify-center px-6 pb-10">
+                    <EmptyState
+                        title={emptyState.title}
+                        description={emptyState.description}
+                        actionLabel={emptyState.actionLabel}
+                        onAction={
+                            canChooseWorkspace ? onChooseWorkspace : undefined
+                        }
+                        actionDisabled={isLoading}
+                    />
+                </section>
+            </div>
         </div>
     );
 }

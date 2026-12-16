@@ -4,11 +4,14 @@ import {
   BookOpen,
   Brain,
   Code2,
+  FileDown,
   FileText,
   FolderOpen,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Printer,
+  Search,
   X,
 } from "lucide-react";
 import {
@@ -22,7 +25,10 @@ import {
 import type { ReactNode } from "react";
 import { nanoid } from "nanoid";
 import { tauriCore } from "@/common/lib/tauri";
-import { MarkdownImportControl } from "./markdown-import-control";
+import {
+  MarkdownImportControl,
+  type MarkdownImportHandle,
+} from "./markdown-import-control";
 import { useFileWatch } from "@/features/file-watch/hooks/use-file-watch";
 import { DocumentStatusBar } from "@/features/editor/components/document-status-bar";
 import { createEditorSessionBinding } from "@/features/editor/lib/editor-session-binding";
@@ -47,8 +53,11 @@ import {
   draftSave,
 } from "@/features/recovery/lib/draft-client";
 import {
+  hasOpenDialogOverlay,
   IconButton,
   SegmentedControl,
+  ToolbarMenu,
+  type ToolbarMenuItem,
 } from "../../../common/components/ui-controls";
 import { usePanelResize } from "../hooks/use-panel-resize";
 import { syncCliWorkspaceSnapshot } from "../lib/cli-sync";
@@ -56,11 +65,10 @@ import { refreshCleanOpenTabFromDisk } from "../lib/cli-file-updated";
 import { parseMarkdownOutline } from "../lib/outline";
 import { useNotePages } from "../hooks/use-note-pages";
 import type { NoteGroup } from "../lib/note-index";
-import { calculateWorkspacePanelLayout } from "../lib/panel-layout";
+import { calculateSidebarIslandWidth } from "../lib/panel-layout";
 import {
   isMarkdownFilePath,
   normalizeWorkspacePath,
-  workspaceRelativePath,
 } from "../lib/path";
 import {
   buildWorkspaceViewToggles,
@@ -108,6 +116,7 @@ import { useAppDialogs } from "./app-dialogs";
 import { WorkspaceNavigator } from "./workspace-navigator";
 import type { NavigatorTab } from "./workspace-navigator";
 import { AppearanceButton } from "./appearance-button";
+import { QuickOpenDialog, type QuickOpenMode } from "./quick-open-dialog";
 import { SettingsButton } from "./settings-button";
 import { TabStrip } from "./tab-strip";
 import type {
@@ -216,6 +225,14 @@ export function WorkspaceShell({
     "editor",
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState<{
+    open: boolean;
+    mode: QuickOpenMode;
+  }>({ open: false, mode: "files" });
+  const [importPhase, setImportPhase] = useState<
+    "idle" | "scanning" | "applying"
+  >("idle");
+  const importControlRef = useRef<MarkdownImportHandle | null>(null);
   // Outlives the editor stage, which the Memory and LLM Wiki views replace.
   const [imageFailure, setImageFailure] = useState<string | null>(null);
   /**
@@ -1273,15 +1290,9 @@ export function WorkspaceShell({
     return () => window.clearTimeout(timer);
   }, [noteQuery]);
 
-  /** The note list — and, through it, whether the navigator is showing at all. */
+  /** The unified Left Island sidebar width & collapsed state. */
   const listPanel = usePanelResize({
     side: "list",
-    panel: workspace.panel,
-    dispatch: dispatchAndMirror,
-  });
-  /** The rail inside the navigator: the groups and the folder tree. */
-  const railPanel = usePanelResize({
-    side: "rail",
     panel: workspace.panel,
     dispatch: dispatchAndMirror,
   });
@@ -2276,301 +2287,355 @@ export function WorkspaceShell({
     saveTab,
   ]);
 
+  // Global Quick Open (⌘P) & Full-Text Search (⌘⇧F) keyboard shortcuts.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) {
+        return;
+      }
+      if (
+        hasOpenDialogOverlay() ||
+        document.querySelector('[role="dialog"][aria-modal="true"]') !== null
+      ) {
+        return;
+      }
+      const isMac =
+        document.documentElement.dataset.mdxPlatform === "macos" ||
+        (document.documentElement.dataset.mdxPlatform !== "other" &&
+          typeof navigator !== "undefined" &&
+          /mac|iphone|ipad|ipod/i.test(
+            navigator.platform || navigator.userAgent,
+          ));
+      const mod = isMac
+        ? event.metaKey && !event.ctrlKey
+        : event.ctrlKey && !event.metaKey;
+      if (!mod || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (!event.shiftKey && key === "p") {
+        event.preventDefault();
+        setQuickOpen({ open: true, mode: "files" });
+        return;
+      }
+      if (event.shiftKey && key === "f") {
+        event.preventDefault();
+        setQuickOpen({ open: true, mode: "content" });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // The editing surface is navigated by the heading's own Markdown source
   // range, so nothing here reads rendered output to find a heading.
   const scrollToHeading = useCallback((heading: MarkdownOutlineHeading) => {
     void editorSurfaceRef.current?.reveal(heading.range);
   }, []);
-  const panelLayout = calculateWorkspacePanelLayout({
+  const sidebarVisible = isEditorView && !listPanel.isCollapsed;
+  const sidebarWidth = calculateSidebarIslandWidth({
     containerWidth: workspaceBodyWidth,
-    navigatorCollapsed: !isEditorView || listPanel.isCollapsed,
-    railWidth: railPanel.width,
-    listWidth: listPanel.width,
+    collapsed: !sidebarVisible,
+    width: listPanel.width,
   });
-  const gridTemplateColumns = [
-    `${panelLayout.navigatorWidth}px`,
-    "minmax(0, 1fr)",
-  ].join(" ");
+  const workspaceFolderName = useMemo(() => {
+    const parts = workspace.rootPath.replace(/\\/g, "/").split("/").filter(Boolean);
+    return parts[parts.length - 1] ?? workspace.rootPath;
+  }, [workspace.rootPath]);
+  const overflowMenuItems: ToolbarMenuItem[] = [
+    {
+      id: "open-workspace",
+      label: "打开文件夹",
+      icon: <FolderOpen />,
+      disabled: !canChooseWorkspace,
+      onSelect: onChooseWorkspace,
+    },
+    {
+      id: "import-markdown",
+      label:
+        importPhase === "scanning"
+          ? "正在扫描要导入的文件夹…"
+          : "导入 Markdown 文件夹",
+      icon: <FileDown />,
+      disabled: !canChooseWorkspace || importPhase !== "idle",
+      onSelect: () => {
+        void importControlRef.current?.choose();
+      },
+    },
+    {
+      id: "print-pdf",
+      label: "打印 / 存为 PDF",
+      icon: <Printer />,
+      separatorBefore: true,
+      disabled: !isEditorView || !activeTabIsLoadedMarkdown,
+      onSelect: printActiveDocument,
+    },
+  ];
+  const trafficLightClearance =
+    "max(46px, calc(var(--mdx-traffic-light-inset) - var(--mdx-island-margin) + 34px))";
 
   return (
     <div
+      ref={workspaceBodyRef}
       data-mdx-window-layout=""
-      className="grid h-full min-h-0 grid-rows-[var(--mdx-window-toolbar-height)_minmax(0,1fr)] bg-[var(--mdx-content-bg)]"
+      className="relative flex h-full min-h-0 overflow-hidden bg-[var(--mdx-frame-bg)] p-[var(--mdx-island-margin)]"
     >
-      <header
-        data-mdx-workspace-toolbar=""
-        // The whole toolbar drags the window. The title bar is an overlay with
-        // no native bar behind it, so anything not marked here is dead space
-        // the window cannot be moved by — and with the controls pushed to
-        // either end, that dead space was most of the toolbar.
-        //
-        // Safe to put on the container: the drag only starts when the mousedown
-        // target *is* this element, so a click that lands on a button inside it
-        // is a click on that button.
-        data-tauri-drag-region
-        className="flex min-w-0 items-center justify-between border-b border-[var(--mdx-separator)] bg-[var(--mdx-chrome-bg)] px-3"
+      {/*
+       * Fixed sidebar toggle locked right beside macOS traffic lights so it
+       * stays stationary across sidebar expand/collapse animations.
+       */}
+      <div
+        data-mdx-print-hide=""
+        className="pointer-events-auto absolute z-30 flex items-center"
+        style={{
+          top: "calc(var(--mdx-island-margin) + (var(--mdx-window-toolbar-height) - 28px) / 2)",
+          left: "max(calc(var(--mdx-island-margin) + 8px), var(--mdx-traffic-light-inset))",
+        }}
       >
+        <IconButton
+          onClick={listPanel.toggleCollapsed}
+          label={listPanel.isCollapsed ? "展开侧栏" : "收起侧栏"}
+          title={listPanel.isCollapsed ? "展开侧栏" : "收起侧栏"}
+          icon={
+            listPanel.isCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />
+          }
+          disabled={!isEditorView}
+        />
+      </div>
+
+      {/* Left Island: unified Notes / File Tree / Outline card. Stays mounted while collapsed in editor view so menu actions, ⌘N and folder expansion persist. */}
+      {isEditorView ? (
         <div
-          data-tauri-drag-region
-          className="flex min-w-0 flex-1 items-center gap-2 pl-[var(--mdx-traffic-light-inset)]"
+          data-mdx-island="sidebar"
+          aria-hidden={!sidebarVisible || undefined}
+          className={
+            sidebarVisible
+              ? "h-full min-h-0 shrink-0 overflow-hidden"
+              : "hidden"
+          }
+          style={sidebarVisible ? { width: sidebarWidth } : undefined}
         >
-          <IconButton
-            onClick={listPanel.toggleCollapsed}
-            label={listPanel.isCollapsed ? "展开侧栏" : "收起侧栏"}
-            title={listPanel.isCollapsed ? "展开侧栏" : "收起侧栏"}
-            icon={
-              listPanel.isCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />
+          <WorkspaceNavigator
+            workspaceName={workspaceFolderName}
+            rows={notePages.rows}
+            counts={notePages.counts}
+            matched={notePages.matched}
+            hasMore={notePages.hasMore}
+            onLoadMore={notePages.loadMore}
+            notesLoading={notePages.loading}
+            notesError={notePages.error}
+            group={noteGroup}
+            onGroupChange={setNoteGroup}
+            query={noteQuery}
+            onQueryChange={setNoteQuery}
+            activePath={activeTab?.path ?? null}
+            onOpenNote={(path) => {
+              openWorkspacePathTab(path);
+            }}
+            onCreateNote={createNoteFromNavigator}
+            onDeleteNote={deleteNoteFromNavigator}
+            onRevealNote={revealPathInFileManager}
+            onCopyNotePath={copyPathToClipboard}
+            nowMs={nowMs}
+            tab={navigatorTab}
+            onTabChange={setNavigatorTab}
+            headings={activeHeadings}
+            onHeadingClick={scrollToHeading}
+            tree={
+              <FileTreePanel
+                rootPath={workspace.rootPath}
+                fileTree={workspace.fileTree}
+                treeFilterQuery={treeFilterQuery}
+                focusPath={workspace.treeFocusPath ?? null}
+                onFocusChange={(path) =>
+                  dispatchAndMirror({ type: "tree/focusChanged", path })
+                }
+                searchState={fullTextSearchState}
+                collapsed={false}
+                embedded
+                dispatch={dispatchAndMirror}
+                preferences={preferences}
+                activeTabPath={activeTab?.path ?? null}
+                onActionsChange={setFileTreeActions}
+                onSearchQueryChange={(query) =>
+                  dispatchAndMirror({
+                    type: "search/queryChanged",
+                    query,
+                  })
+                }
+                onSearchCaseSensitiveToggle={() =>
+                  dispatchAndMirror({
+                    type: "search/caseSensitivityToggled",
+                  })
+                }
+                onSearchResultClick={handleWorkspaceSearchResultClick}
+                resizeHandleProps={{}}
+              />
             }
-            disabled={!isEditorView}
           />
-          {/*
-           * This side says what the window is showing — a document's name, or a
-           * full-window view's. Only this side uses words: everything on the
-           * right is an icon, so a control that spelled itself out over there
-           * read as a different kind of control from its neighbours.
-           */}
-          {!isEditorView ? (
+        </div>
+      ) : null}
+
+      {/* Inter-island gap doubles as the clean resize handle. */}
+      {sidebarVisible ? (
+        <div
+          {...listPanel.resizeHandleProps}
+          className="group flex h-full w-[var(--mdx-island-gap)] shrink-0 cursor-col-resize items-center justify-center"
+        >
+          <span
+            aria-hidden="true"
+            className="h-12 w-[2px] rounded-full bg-transparent transition-colors duration-[var(--mdx-dur-fast)] group-hover:bg-primary/50"
+          />
+        </div>
+      ) : null}
+
+      {/* Main Island: unified 40px top bar + editor / Memory / LLM Wiki stage. */}
+      <main
+        data-mdx-island="main"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+      >
+        <header
+          data-mdx-workspace-toolbar=""
+          data-tauri-drag-region
+          className={[
+            "flex h-[var(--mdx-window-toolbar-height)] min-w-0 shrink-0 items-center justify-between gap-2 bg-[var(--mdx-chrome-bg)] pr-2",
+            !isEditorView ? "border-b border-[var(--mdx-separator)]" : undefined,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={{
+            paddingLeft: sidebarVisible ? 8 : trafficLightClearance,
+          }}
+        >
+          {isEditorView ? (
+            <TabStrip
+              tabs={tabs}
+              activeTabId={workspace.activeTabId}
+              dispatch={dispatchAndMirror}
+              onCloseTab={closeTab}
+              onCreateTab={createNoteFromNavigator}
+              onRevealTab={(tab) => revealPathInFileManager(tab.path)}
+              onCopyTabPath={(tab) => copyPathToClipboard(tab.path)}
+              onCloseOtherTabs={closeOtherTabs}
+              onCloseAllTabs={closeAllTabs}
+            />
+          ) : (
             <div
               data-tauri-drag-region
-              className="min-w-0 truncate text-[13px] font-semibold text-base-content"
+              className="flex min-w-0 flex-1 items-center gap-2 pl-1"
             >
-              {activeWorkspaceViewLabel}
-            </div>
-          ) : null}
-          {/*
-           * What document this window is on, which is what a title bar is for.
-           * The tab strip names the file too, but only its name — the second
-           * line is where in the workspace that name lives, so two files both
-           * called index.md are told apart without opening a tooltip.
-           */}
-          {isEditorView && activeTab ? (
-            <div
-              data-tauri-drag-region
-              className="flex min-w-0 flex-col justify-center leading-tight"
-            >
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="min-w-0 truncate text-[13px] font-semibold text-base-content">
-                  {activeTab.title}
-                </span>
-                {activeTab.dirty ? (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      title="未保存"
-                      className="h-[6px] w-[6px] shrink-0 rounded-full bg-base-content/40"
-                    />
-                    <span className="sr-only">（未保存）</span>
-                  </>
-                ) : null}
-              </div>
-              {/*
-               * A file outside the workspace keeps its whole path, so this can
-               * be the root's own name only when the relative path is empty.
-               */}
-              <span className="min-w-0 truncate text-[11px] text-base-content/50">
-                {workspaceRelativePath(workspace.rootPath, activeTab.path) ||
-                  activeTab.title}
+              <span
+                data-tauri-drag-region
+                className="min-w-0 truncate text-[13px] font-semibold text-base-content"
+              >
+                {activeWorkspaceViewLabel}
               </span>
             </div>
-          ) : null}
-        </div>
-
-        <div
-          data-tauri-drag-region
-          className="flex min-w-0 shrink-0 items-center gap-2"
-        >
-          {message ? (
-            <div className="max-w-64 truncate text-xs text-warning">
-              {message}
-            </div>
-          ) : null}
-          {/*
-           * Which surface is editing, as a control rather than a secret. The
-           * ⌘⇧M chord was the only way to reach the Markdown source, so the
-           * window never said which of the two you were looking at — and the
-           * control asks the editor rather than deciding, because the adapter
-           * is allowed to refuse a switch it cannot make safely.
-           */}
-          <SegmentedControl
-            label="编辑模式"
-            value={editorMode}
-            options={EDITOR_MODE_OPTIONS}
-            disabled={!isEditorView || !activeTabIsLoadedMarkdown}
-            onChange={(next) => {
-              void editorSurfaceRef.current?.setMode(next);
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="h-5 w-px shrink-0 bg-[var(--mdx-separator)]"
-          />
-          {/*
-           * Icons, not labelled buttons. Five sets of words across a title bar
-           * read as a web page's navigation and crowded out the document's own
-           * name; each action keeps its words as its accessible name and its
-           * tooltip, which is where a desktop toolbar keeps them.
-           */}
-          <div className="flex shrink-0 items-center gap-0.5">
-            <IconButton
-              onClick={onChooseWorkspace}
-              disabled={!canChooseWorkspace}
-              label="打开文件夹"
-              icon={<FolderOpen />}
-            />
-            {canChooseWorkspace ? (
-              <MarkdownImportControl key={workspace.rootPath} rootPath={workspace.rootPath} refresh={refreshCurrentTree} />
-            ) : null}
-            <IconButton
-              onClick={printActiveDocument}
-              disabled={!isEditorView || !activeTabIsLoadedMarkdown}
-              label="打印 / 存为 PDF"
-              icon={<Printer />}
-            />
-            {/*
-             * One button per full-window view, each toggling back to the
-             * editor. They are separate rather than one cycling control so the
-             * toolbar shows what is available without the user clicking to find
-             * out. The pressed state says which one is open; the way out of it
-             * is on the left, where the window says what you are looking at.
-             */}
-            {WORKSPACE_VIEW_TOGGLES.map((toggle) => {
-              const active = workspaceView === toggle.view;
-              return (
-                <IconButton
-                  key={toggle.view}
-                  active={active}
-                  aria-pressed={active}
-                  label={active ? toggle.closeLabel : toggle.openLabel}
-                  icon={
-                    active ? (
-                      <X />
-                    ) : toggle.view === "memory" ? (
-                      <Brain />
-                    ) : (
-                      <BookOpen />
-                    )
-                  }
-                  onClick={() =>
-                    setWorkspaceView((current) =>
-                      current === toggle.view ? "editor" : toggle.view,
-                    )
-                  }
-                />
-              );
-            })}
-            <AppearanceButton />
-            <SettingsButton
-              open={settingsOpen}
-              onOpenChange={setSettingsOpen}
-              workspaceRoot={workspace.rootPath}
-              preferences={preferences}
-              onPreferencesChange={onPreferencesChange}
-              onLlmConfigSaved={llmWiki.refresh}
-            />
-          </div>
-        </div>
-      </header>
-
-      <div
-        ref={workspaceBodyRef}
-        data-mdx-window-layout=""
-        className="grid min-h-0 bg-[var(--mdx-content-bg)]"
-        style={{ gridTemplateColumns }}
-      >
-        <div
-          className="min-h-0 overflow-hidden bg-[var(--mdx-sidebar-bg)]"
-          style={{ gridColumn: 1 }}
-        >
-          {!isEditorView || listPanel.isCollapsed ? null : (
-            <WorkspaceNavigator
-              rows={notePages.rows}
-              counts={notePages.counts}
-              matched={notePages.matched}
-              hasMore={notePages.hasMore}
-              onLoadMore={notePages.loadMore}
-              notesLoading={notePages.loading}
-              notesError={notePages.error}
-              group={noteGroup}
-              onGroupChange={setNoteGroup}
-              query={noteQuery}
-              onQueryChange={setNoteQuery}
-              activePath={activeTab?.path ?? null}
-              onOpenNote={(path) => {
-                openWorkspacePathTab(path);
-              }}
-              onCreateNote={createNoteFromNavigator}
-              onDeleteNote={deleteNoteFromNavigator}
-              onRevealNote={revealPathInFileManager}
-              onCopyNotePath={copyPathToClipboard}
-              nowMs={nowMs}
-              tab={navigatorTab}
-              onTabChange={setNavigatorTab}
-              headings={activeHeadings}
-              onHeadingClick={scrollToHeading}
-              resizeHandleProps={listPanel.resizeHandleProps}
-              railWidth={panelLayout.railWidth}
-              railResizeHandleProps={railPanel.resizeHandleProps}
-              tree={
-                <FileTreePanel
-                  rootPath={workspace.rootPath}
-                  fileTree={workspace.fileTree}
-                  treeFilterQuery={treeFilterQuery}
-                  focusPath={workspace.treeFocusPath ?? null}
-                  onFocusChange={(path) =>
-                    dispatchAndMirror({ type: "tree/focusChanged", path })
-                  }
-                  searchState={fullTextSearchState}
-                  collapsed={false}
-                  dispatch={dispatchAndMirror}
-                  preferences={preferences}
-                  activeTabPath={activeTab?.path ?? null}
-                  onActionsChange={setFileTreeActions}
-                  onSearchQueryChange={(query) =>
-                    dispatchAndMirror({
-                      type: "search/queryChanged",
-                      query,
-                    })
-                  }
-                  onSearchCaseSensitiveToggle={() =>
-                    dispatchAndMirror({
-                      type: "search/caseSensitivityToggled",
-                    })
-                  }
-                  onSearchResultClick={handleWorkspaceSearchResultClick}
-                  resizeHandleProps={{}}
-                />
-              }
-            />
           )}
-        </div>
 
-        <main
-          className="flex min-h-0 min-w-0 flex-col bg-[var(--mdx-content-bg)]"
-          style={{ gridColumn: 2 }}
-        >
-          {isMemoryView ? (
-            <div className="min-h-0 flex-1 overflow-hidden bg-[var(--mdx-content-bg)]">
-              <MemoryPanel rootPath={workspace.rootPath} />
-            </div>
-          ) : isLlmWikiView ? (
-            <div className="min-h-0 flex-1 overflow-hidden bg-[var(--mdx-content-bg)]">
-              <LlmWikiPanel
-                llmWiki={llmWiki}
-                onConfigureLlm={() => setSettingsOpen(true)}
+          <div
+            data-tauri-drag-region
+            className="flex shrink-0 items-center gap-1.5"
+          >
+            {message ? (
+              <div className="pointer-events-none max-w-52 truncate text-xs text-warning">
+                {message}
+              </div>
+            ) : null}
+            {isEditorView ? (
+              <>
+                <IconButton
+                  label="快速打开 (⌘P)"
+                  title="快速打开与搜索 (⌘P)"
+                  icon={<Search />}
+                  onClick={() => setQuickOpen({ open: true, mode: "files" })}
+                />
+                <SegmentedControl
+                  label="编辑模式"
+                  value={editorMode}
+                  options={EDITOR_MODE_OPTIONS}
+                  disabled={!activeTabIsLoadedMarkdown}
+                  onChange={(next) => {
+                    void editorSurfaceRef.current?.setMode(next);
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="mx-0.5 h-4 w-px shrink-0 bg-[var(--mdx-separator)]"
+                />
+              </>
+            ) : null}
+
+            <div className="flex shrink-0 items-center gap-0.5">
+              {WORKSPACE_VIEW_TOGGLES.map((toggle) => {
+                const active = workspaceView === toggle.view;
+                return (
+                  <IconButton
+                    key={toggle.view}
+                    active={active}
+                    aria-pressed={active}
+                    label={active ? toggle.closeLabel : toggle.openLabel}
+                    icon={
+                      active ? (
+                        <X />
+                      ) : toggle.view === "memory" ? (
+                        <Brain />
+                      ) : (
+                        <BookOpen />
+                      )
+                    }
+                    onClick={() =>
+                      setWorkspaceView((current) =>
+                        current === toggle.view ? "editor" : toggle.view,
+                      )
+                    }
+                  />
+                );
+              })}
+              <div
+                aria-hidden="true"
+                className="mx-0.5 h-4 w-px shrink-0 bg-[var(--mdx-separator)]"
+              />
+              <AppearanceButton />
+              <SettingsButton
+                open={settingsOpen}
+                onOpenChange={setSettingsOpen}
+                workspaceRoot={workspace.rootPath}
+                preferences={preferences}
+                onPreferencesChange={onPreferencesChange}
+                onLlmConfigSaved={llmWiki.refresh}
+              />
+              <ToolbarMenu
+                label="更多操作"
+                icon={<MoreHorizontal />}
+                items={overflowMenuItems}
               />
             </div>
-          ) : (
-            <>
-          <TabStrip
-            tabs={tabs}
-            activeTabId={workspace.activeTabId}
-            dispatch={dispatchAndMirror}
-            onCloseTab={closeTab}
-            onRevealTab={(tab) => revealPathInFileManager(tab.path)}
-            onCopyTabPath={(tab) => copyPathToClipboard(tab.path)}
-            onCloseOtherTabs={closeOtherTabs}
-            onCloseAllTabs={closeAllTabs}
+          </div>
+        </header>
+
+        {canChooseWorkspace ? (
+          <MarkdownImportControl
+            ref={importControlRef}
+            key={workspace.rootPath}
+            rootPath={workspace.rootPath}
+            refresh={refreshCurrentTree}
+            hideTrigger
+            onPhaseChange={setImportPhase}
           />
+        ) : null}
+
+        {isMemoryView ? (
+          <div className="min-h-0 flex-1 overflow-hidden bg-[var(--mdx-content-bg)]">
+            <MemoryPanel rootPath={workspace.rootPath} />
+          </div>
+        ) : isLlmWikiView ? (
+          <div className="min-h-0 flex-1 overflow-hidden bg-[var(--mdx-content-bg)]">
+            <LlmWikiPanel
+              llmWiki={llmWiki}
+              onConfigureLlm={() => setSettingsOpen(true)}
+            />
+          </div>
+        ) : (
+          <>
           {draftMessage ? (
             <div className="border-b border-[var(--mdx-separator)] bg-[var(--mdx-chrome-bg)] px-3 py-1.5 text-xs text-base-content/65">
               {draftMessage}
@@ -2768,11 +2833,41 @@ export function WorkspaceShell({
           {activeTabIsLoadedMarkdown ? (
             <DocumentStatusBar markdown={activeTab?.markdown ?? ""} />
           ) : null}
-            </>
-          )}
-        </main>
-
-      </div>
+          </>
+        )}
+      </main>
+      <QuickOpenDialog
+        open={quickOpen.open}
+        mode={quickOpen.mode}
+        rootPath={workspace.rootPath}
+        fileTree={workspace.fileTree}
+        searchState={fullTextSearchState}
+        onModeChange={(mode) => setQuickOpen((current) => ({ ...current, mode }))}
+        onSearchQueryChange={(query) => {
+          dispatchAndMirror({
+            type: "treeFilter/queryChanged",
+            query,
+          });
+          dispatchAndMirror({
+            type: "search/queryChanged",
+            query,
+          });
+        }}
+        onSearchCaseSensitiveToggle={() =>
+          dispatchAndMirror({
+            type: "search/caseSensitivityToggled",
+          })
+        }
+        onSelectFile={(path) => {
+          setWorkspaceView("editor");
+          openWorkspacePathTab(path);
+        }}
+        onSelectSearchResult={(result) => {
+          setWorkspaceView("editor");
+          handleWorkspaceSearchResultClick(result);
+        }}
+        onClose={() => setQuickOpen((current) => ({ ...current, open: false }))}
+      />
       {externalConflictDiffOpen && activeExternalConflict ? (
         <DiffViewer
           open={externalConflictDiffOpen}

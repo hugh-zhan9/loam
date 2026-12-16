@@ -233,7 +233,11 @@ describe("workspace outline navigation", () => {
     function openOutlineTab() {
         const tab = Array.from(
             host.querySelectorAll<HTMLButtonElement>("button"),
-        ).find((candidate) => candidate.textContent === "大纲");
+        ).find(
+            (candidate) =>
+                (candidate.getAttribute("aria-label") ??
+                    candidate.textContent?.trim()) === "大纲",
+        );
         if (!tab) throw new Error("no outline tab in the navigator");
         act(() => {
             tab.click();

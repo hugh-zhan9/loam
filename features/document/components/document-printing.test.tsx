@@ -217,7 +217,8 @@ describe("printing a document window's revision", () => {
 
   function getButton(label: string) {
     const button = Array.from(host.querySelectorAll("button")).find(
-      (candidate) => (candidate.textContent ?? "").includes(label),
+      (candidate) =>
+        (candidate.getAttribute("aria-label") ?? candidate.textContent ?? "").includes(label),
     );
 
     if (!button) {

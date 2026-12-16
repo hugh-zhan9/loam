@@ -8,8 +8,10 @@ import { tauriCore, tauriDialog, tauriWindow } from "@/common/lib/tauri";
 import {
   DialogOverlay,
   DialogSurface,
+  IconButton,
   TextControlButton,
 } from "@/common/components/ui-controls";
+import { AppearanceButton } from "@/features/workspace/components/appearance-button";
 import type { AppWindowSession } from "@/features/app/lib/app-session";
 import { MarkdownEditorSurface } from "@/features/editor/components/markdown-editor-surface";
 import type { MarkdownEditorSurfaceHandle } from "@/features/editor/components/markdown-editor-surface";
@@ -987,49 +989,74 @@ export function DocumentShell({
   return (
     <main
       data-mdx-document-shell=""
-      className="grid h-dvh min-h-0 overflow-hidden grid-rows-[var(--mdx-window-toolbar-height)_minmax(0,1fr)] bg-[var(--mdx-content-bg)] text-base-content"
+      className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[var(--mdx-frame-bg)] p-[var(--mdx-island-margin)] text-base-content"
     >
+      <div
+        data-mdx-island="main"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
       <header
         data-mdx-document-toolbar=""
-        // Drags the window, as in the workspace: the title bar is an overlay,
-        // so an unmarked toolbar is a window that cannot be moved.
         data-tauri-drag-region
-        className="flex min-w-0 items-center justify-between border-b border-[var(--mdx-separator)] bg-[var(--mdx-chrome-bg)] px-3"
+        className="flex h-[var(--mdx-window-toolbar-height)] min-w-0 shrink-0 items-center justify-between bg-[var(--mdx-chrome-bg)] pr-2.5"
+        style={{
+          paddingLeft:
+            "max(12px, calc(var(--mdx-traffic-light-inset) - var(--mdx-island-margin)))",
+        }}
       >
         <div
           data-tauri-drag-region
-          className="min-w-0 flex-1 truncate pl-[var(--mdx-traffic-light-inset)] text-sm font-medium"
+          className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-medium"
           title={state.displayPath}
         >
-          {state.dirty ? "● " : ""}
-          {state.fileName}
+          <span className="pointer-events-none min-w-0 truncate">
+            {state.fileName}
+          </span>
+          {state.dirty ? (
+            <>
+              <span
+                aria-hidden="true"
+                title="未保存"
+                className="pointer-events-none h-[6px] w-[6px] shrink-0 rounded-full bg-primary/75"
+              />
+              <span className="sr-only">（未保存）</span>
+            </>
+          ) : null}
         </div>
 
         <div
           data-tauri-drag-region
-          className="flex shrink-0 items-center gap-2"
+          className="flex shrink-0 items-center gap-1"
         >
-          <TextControlButton onClick={() => void save()} disabled={saving}>
-            <Save aria-hidden="true" />
-            {saving ? "保存中" : "保存"}
-          </TextControlButton>
-          <TextControlButton onClick={printDocument}>
-            <Printer aria-hidden="true" />
-            打印 / 存为 PDF
-          </TextControlButton>
-          <TextControlButton onClick={toggleOutline}>
-            {state.outlineCollapsed ? (
-              <PanelRightOpen aria-hidden="true" />
-            ) : (
-              <PanelRightClose aria-hidden="true" />
-            )}
-            {state.outlineCollapsed ? "展开目录" : "收起目录"}
-          </TextControlButton>
+          <IconButton
+            onClick={() => void save()}
+            disabled={saving}
+            label={saving ? "保存中" : "保存"}
+            icon={<Save />}
+          />
+          <IconButton
+            onClick={printDocument}
+            label="打印 / 存为 PDF"
+            icon={<Printer />}
+          />
+          <AppearanceButton />
+          <IconButton
+            onClick={toggleOutline}
+            active={!state.outlineCollapsed}
+            label={state.outlineCollapsed ? "展开目录" : "收起目录"}
+            icon={
+              state.outlineCollapsed ? (
+                <PanelRightOpen />
+              ) : (
+                <PanelRightClose />
+              )
+            }
+          />
         </div>
       </header>
 
       <div
-        className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--mdx-content-bg)]"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[var(--mdx-content-bg)]"
         data-document-editor-body=""
       >
         <div className="relative z-10 shrink-0">
@@ -1197,6 +1224,7 @@ export function DocumentShell({
           />
         </div>
       </div>
+      </div>
       {externalConflict && !state.deletedOnDisk ? (
         <DiffViewer
           open={conflictDiffOpen}
@@ -1279,7 +1307,7 @@ function CopyMarkdownDialog({
   }, []);
 
   return (
-    <DialogOverlay>
+    <DialogOverlay onDismiss={onClose}>
       <DialogSurface
         labelledBy="mdx-copy-markdown-title"
         className="w-full max-w-3xl"
@@ -1288,13 +1316,9 @@ function CopyMarkdownDialog({
           <h2 id="mdx-copy-markdown-title" className="text-sm font-semibold">
             复制当前内容
           </h2>
-          <button
-            type="button"
-            className="h-8 px-3 text-sm text-base-content/70 hover:bg-base-200"
-            onClick={onClose}
-          >
+          <TextControlButton onClick={onClose}>
             关闭
-          </button>
+          </TextControlButton>
         </header>
         <textarea
           ref={textareaRef}

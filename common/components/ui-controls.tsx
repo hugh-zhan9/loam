@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type {
     ButtonHTMLAttributes,
     InputHTMLAttributes,
@@ -12,9 +12,11 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     icon: ReactNode;
     destructive?: boolean;
     active?: boolean;
+    size?: "md" | "sm" | "xs";
 }
 
 interface EmptyStateProps {
+    icon?: ReactNode;
     title: string;
     description: string;
     actionLabel?: string | null;
@@ -28,13 +30,29 @@ interface PanelHeaderProps {
 }
 
 const baseButtonClass =
-    "inline-flex items-center justify-center rounded-[var(--mdx-control-radius)] border border-transparent outline-none transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:text-base-content/40 disabled:hover:bg-transparent disabled:hover:text-base-content/40";
+    "inline-flex items-center justify-center rounded-[var(--mdx-control-radius)] border border-transparent outline-none transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--mdx-dur-fast)] ease-[var(--mdx-ease-out)] focus-visible:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:text-base-content/35 disabled:hover:bg-transparent disabled:hover:text-base-content/35";
+
+const ICON_BUTTON_SIZES = {
+    md: {
+        button: "h-7 min-w-7 px-1.5 text-xs leading-none",
+        icon: "h-4 w-4 [&>svg]:h-[15px] [&>svg]:w-[15px] [&>svg]:stroke-[1.65]",
+    },
+    sm: {
+        button: "h-6 min-w-6 px-1 text-xs leading-none",
+        icon: "h-3.5 w-3.5 [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:stroke-[1.65]",
+    },
+    xs: {
+        button: "h-4 w-4 min-w-4 p-0 text-[11px] leading-none",
+        icon: "h-3 w-3 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:stroke-[1.75]",
+    },
+} as const;
 
 export function IconButton({
     label,
     icon,
     destructive = false,
     active = false,
+    size = "md",
     className,
     title,
     ...props
@@ -44,10 +62,11 @@ export function IconButton({
     // shout a warning nobody asked for, and it is the single most eye-catching
     // thing in a window whose subject is the document.
     const toneClass = destructive
-        ? "text-base-content/70 hover:bg-error/10 hover:text-error active:bg-error/15"
+        ? "text-base-content/65 hover:bg-error/10 hover:text-error active:bg-error/15"
         : active
-          ? "border-base-content/10 bg-base-content/10 text-base-content shadow-[inset_0_0_0_0.5px_color-mix(in_srgb,var(--color-base-content)_10%,transparent)]"
-          : "text-base-content/70 hover:bg-[var(--mdx-control-hover-bg)] hover:text-base-content active:bg-[var(--mdx-control-active-bg)]";
+          ? "bg-[var(--mdx-selected-bg)] text-primary"
+          : "text-base-content/65 hover:bg-[var(--mdx-control-hover-bg)] hover:text-base-content active:bg-[var(--mdx-control-active-bg)]";
+    const sizeClasses = ICON_BUTTON_SIZES[size];
 
     return (
         <button
@@ -56,7 +75,7 @@ export function IconButton({
             title={title ?? label}
             className={[
                 baseButtonClass,
-                "h-7 min-w-7 px-1.5 text-xs leading-none",
+                sizeClasses.button,
                 toneClass,
                 className,
             ].filter(Boolean).join(" ")}
@@ -64,7 +83,7 @@ export function IconButton({
         >
             <span
                 aria-hidden="true"
-                className="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0"
+                className={`inline-flex shrink-0 items-center justify-center [&>svg]:shrink-0 ${sizeClasses.icon}`}
             >
                 {icon}
             </span>
@@ -166,18 +185,18 @@ export function SegmentedControl<Value extends string>({
                         aria-label={option.icon ? option.label : undefined}
                         title={option.title ?? (option.icon ? option.label : undefined)}
                         className={[
-                            `flex h-7 min-w-0 items-center justify-center truncate rounded text-xs ${option.icon ? "px-2" : "px-2.5"} ${fill ? "flex-1" : ""}`,
-                            " outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:text-base-content/35",
+                            `flex h-[24px] min-w-0 items-center justify-center gap-1 truncate rounded-[calc(var(--mdx-control-radius)-1px)] text-xs font-medium ${option.icon ? "px-2" : "px-2.5"} ${fill ? "flex-1" : ""}`,
+                            "outline-none transition-[background-color,color,box-shadow] duration-[var(--mdx-dur-fast)] ease-[var(--mdx-ease-out)] focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:text-base-content/35",
                             selected
-                                ? "bg-base-100 text-base-content shadow-[var(--mdx-raised-shadow)]"
-                                : "text-base-content/55 hover:text-base-content/80",
+                                ? "bg-[var(--mdx-island-bg)] text-base-content shadow-[var(--mdx-raised-shadow)]"
+                                : "text-base-content/55 hover:text-base-content/85",
                         ].join(" ")}
                         onClick={() => onChange(option.value)}
                     >
                         {option.icon ? (
                             <span
                                 aria-hidden="true"
-                                className="inline-flex h-4 w-4 items-center justify-center [&>svg]:h-4 [&>svg]:w-4"
+                                className="inline-flex h-3.5 w-3.5 items-center justify-center [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:stroke-[1.7]"
                             >
                                 {option.icon}
                             </span>
@@ -247,10 +266,10 @@ export function PrimaryTextControlButton({
             type="button"
             className={[
                 baseButtonClass,
-                "h-8 min-w-0 max-w-full gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium shadow-sm [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0",
+                "h-8 min-w-0 max-w-full gap-1.5 whitespace-nowrap px-3 text-xs font-medium shadow-[var(--mdx-raised-shadow)] [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:shrink-0 [&>svg]:stroke-[1.75]",
                 destructive
-                    ? "bg-error text-error-content hover:bg-error/90 hover:text-error-content disabled:bg-error/30 disabled:text-error-content/70"
-                    : "bg-primary text-primary-content hover:bg-primary/90 hover:text-primary-content disabled:bg-primary/30 disabled:text-primary-content/70",
+                    ? "bg-error text-error-content hover:brightness-105 disabled:opacity-40"
+                    : "bg-[var(--mdx-accent-fill)] text-primary-content hover:brightness-105 disabled:opacity-40",
                 className,
             ].filter(Boolean).join(" ")}
             {...props}
@@ -274,6 +293,7 @@ export function PanelHeader({ title, actions }: PanelHeaderProps) {
 }
 
 export function EmptyState({
+    icon,
     title,
     description,
     actionLabel,
@@ -281,22 +301,29 @@ export function EmptyState({
     actionDisabled,
 }: EmptyStateProps) {
     return (
-        <div className="mx-auto max-w-md px-6 text-center">
-            <div className="text-sm font-semibold text-base-content">
+        <div className="mx-auto max-w-sm px-6 text-center">
+            {icon ? (
+                <div
+                    aria-hidden="true"
+                    className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-[var(--mdx-radius-island)] bg-[var(--mdx-card-bg)] text-base-content/50 [&>svg]:h-5 [&>svg]:w-5 [&>svg]:stroke-[1.5]"
+                >
+                    {icon}
+                </div>
+            ) : null}
+            <div className="text-[13px] font-semibold text-base-content">
                 {title}
             </div>
-            <div className="mt-2 text-sm leading-relaxed text-base-content/70">
+            <div className="mt-1.5 text-xs leading-relaxed text-base-content/55">
                 {description}
             </div>
             {actionLabel && onAction ? (
-                <button
-                    type="button"
-                    className="mt-4 h-8 rounded-md border border-base-content bg-base-content px-3 text-sm font-medium text-base-100 outline-none transition-colors hover:bg-base-content/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:border-base-content/30 disabled:bg-base-content/30"
+                <PrimaryTextControlButton
+                    className="mt-4"
                     onClick={onAction}
                     disabled={actionDisabled}
                 >
                     {actionLabel}
-                </button>
+                </PrimaryTextControlButton>
             ) : null}
         </div>
     );
@@ -351,7 +378,7 @@ export function SearchField({
     return (
         <label
             className={[
-                "flex min-w-0 items-center gap-2 rounded-[var(--mdx-control-radius)] bg-base-content/6 px-2.5 transition-colors focus-within:bg-base-content/9 focus-within:ring-2 focus-within:ring-primary/25",
+                "flex min-w-0 items-center gap-2 rounded-[var(--mdx-control-radius)] bg-[var(--mdx-track-bg)] px-2.5 transition-[background-color,box-shadow] duration-[var(--mdx-dur-fast)] ease-[var(--mdx-ease-out)] focus-within:bg-[var(--mdx-island-bg)] focus-within:shadow-[0_0_0_1px_var(--mdx-field-border-focus),0_0_0_3px_var(--mdx-focus-ring)]",
                 className,
             ]
                 .filter(Boolean)
@@ -359,11 +386,11 @@ export function SearchField({
         >
             <Search
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-base-content/55"
+                className="h-3.5 w-3.5 shrink-0 stroke-[1.7] text-base-content/45"
             />
             <input
                 type="search"
-                className="h-7 min-w-0 flex-1 border-0 bg-transparent px-0 text-xs text-base-content outline-none transition-colors placeholder:text-base-content/65 focus:outline-none"
+                className="h-7 min-w-0 flex-1 border-0 bg-transparent px-0 text-xs text-base-content outline-none placeholder:text-base-content/45 focus:outline-none"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={placeholder}
@@ -679,12 +706,12 @@ export function Toast({
         <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed bottom-6 left-1/2 z-40 flex max-w-[min(90vw,560px)] -translate-x-1/2 justify-center"
+            className="mdx-animate-toast pointer-events-none fixed bottom-6 left-1/2 z-40 flex max-w-[min(90vw,560px)] -translate-x-1/2 justify-center"
         >
             <button
                 type="button"
                 // Dismissable by clicking it: the timer is a courtesy, not a lock.
-                className="pointer-events-auto min-w-0 break-words rounded-full bg-base-100 px-4 py-2 text-left text-[13px] leading-[1.6] text-base-content/85 shadow-[var(--mdx-panel-shadow)] ring-1 ring-base-content/10 transition-colors hover:bg-base-200"
+                className="pointer-events-auto min-w-0 break-words rounded-full bg-[var(--mdx-surface-bg)] px-4 py-2 text-left text-[13px] leading-[1.6] text-base-content/85 shadow-[var(--mdx-float-shadow)] transition-colors hover:bg-base-200"
                 onClick={onDismiss}
             >
                 {children}
@@ -704,6 +731,15 @@ export function Toast({
  * `onDismiss` is what makes the scrim and Escape work; a dialog that must not be
  * lost by a stray click simply does not pass it.
  */
+const openDialogOverlayStack: symbol[] = [];
+
+const FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export function hasOpenDialogOverlay(): boolean {
+    return openDialogOverlayStack.length > 0;
+}
+
 export function DialogOverlay({
     children,
     onDismiss,
@@ -713,22 +749,124 @@ export function DialogOverlay({
     onDismiss?: () => void;
     className?: string;
 }) {
+    const overlayRef = useRef<HTMLDivElement | null>(null);
+    const onDismissRef = useRef(onDismiss);
+
     useEffect(() => {
-        if (!onDismiss) return;
+        onDismissRef.current = onDismiss;
+    }, [onDismiss]);
+
+    useEffect(() => {
+        const overlayNode = overlayRef.current;
+        const token = Symbol("dialog-overlay");
+        openDialogOverlayStack.push(token);
+        const previousFocus =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+
+        const focusTimer = window.setTimeout(() => {
+            const overlay = overlayRef.current;
+            if (!overlay) return;
+            if (
+                document.activeElement instanceof Node &&
+                overlay.contains(document.activeElement)
+            ) {
+                return;
+            }
+            const firstFocusable =
+                overlay.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+            if (firstFocusable) {
+                firstFocusable.focus();
+            } else {
+                overlay
+                    .querySelector<HTMLElement>('[role="dialog"]')
+                    ?.focus();
+            }
+        }, 0);
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onDismiss();
+            if (
+                openDialogOverlayStack[openDialogOverlayStack.length - 1] !==
+                token
+            ) {
+                return;
+            }
+            if (event.isComposing || event.keyCode === 229) {
+                return;
+            }
+            if (event.key === "Escape") {
+                const dismiss = onDismissRef.current;
+                if (!dismiss) return;
+                event.preventDefault();
+                event.stopPropagation();
+                dismiss();
+                return;
+            }
+            if (event.key === "Tab") {
+                const overlay = overlayRef.current;
+                if (!overlay) return;
+                const focusables = Array.from(
+                    overlay.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+                ).filter(
+                    (el) =>
+                        !el.hasAttribute("disabled") &&
+                        el.getAttribute("aria-hidden") !== "true",
+                );
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                const active = document.activeElement;
+                if (event.shiftKey) {
+                    if (
+                        active === first ||
+                        !(active instanceof Node) ||
+                        !overlay.contains(active)
+                    ) {
+                        event.preventDefault();
+                        last.focus();
+                    }
+                } else if (
+                    active === last ||
+                    !(active instanceof Node) ||
+                    !overlay.contains(active)
+                ) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
         };
 
         window.addEventListener("keydown", onKeyDown);
 
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [onDismiss]);
+        return () => {
+            window.clearTimeout(focusTimer);
+            window.removeEventListener("keydown", onKeyDown);
+            const idx = openDialogOverlayStack.lastIndexOf(token);
+            if (idx !== -1) {
+                openDialogOverlayStack.splice(idx, 1);
+            }
+            const active = document.activeElement;
+            const focusStillInsideOrBody =
+                active === null ||
+                active === document.body ||
+                (active instanceof Node &&
+                    overlayNode?.contains(active) === true);
+            if (
+                openDialogOverlayStack.length === 0 &&
+                focusStillInsideOrBody &&
+                previousFocus?.isConnected
+            ) {
+                previousFocus.focus();
+            }
+        };
+    }, []);
 
     return (
         <div
+            ref={overlayRef}
             className={[
-                "fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-6 backdrop-blur-[2px]",
+                "mdx-animate-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/28 p-6 backdrop-blur-[2px]",
                 className,
             ]
                 .filter(Boolean)
@@ -777,9 +915,10 @@ export function DialogSurface({
             aria-label={label}
             aria-labelledby={labelledBy}
             data-testid={testId}
+            tabIndex={-1}
             className={[
-                "flex max-h-full min-h-0 min-w-0 flex-col overflow-hidden",
-                "rounded-[var(--mdx-panel-radius)] bg-base-100 shadow-[var(--mdx-panel-shadow)]",
+                "mdx-animate-dialog flex max-h-full min-h-0 min-w-0 flex-col overflow-hidden outline-none",
+                "rounded-[var(--mdx-panel-radius)] bg-[var(--mdx-surface-bg)] shadow-[var(--mdx-panel-shadow)]",
                 className,
             ]
                 .filter(Boolean)
@@ -1138,5 +1277,173 @@ export function LogBlock({
         >
             {children}
         </pre>
+    );
+}
+
+export interface ToolbarMenuItem {
+    id: string;
+    label: string;
+    icon?: ReactNode;
+    shortcut?: string;
+    disabled?: boolean;
+    destructive?: boolean;
+    separatorBefore?: boolean;
+    onSelect: () => void;
+}
+
+/**
+ * Compact anchored dropdown menu for low-frequency toolbar actions.
+ * Keeps the 40px top bar calm without hiding capabilities behind shortcuts alone.
+ */
+export function ToolbarMenu({
+    label,
+    icon,
+    items,
+}: {
+    label: string;
+    icon: ReactNode;
+    items: ToolbarMenuItem[];
+}) {
+    const [open, setOpen] = useState(false);
+    const hostRef = useRef<HTMLDivElement | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        const enabledMenuItems = () =>
+            Array.from(
+                menuRef.current?.querySelectorAll<HTMLButtonElement>(
+                    '[role="menuitem"]:not([disabled])',
+                ) ?? [],
+            );
+
+        const focusTimer = window.setTimeout(() => {
+            enabledMenuItems()[0]?.focus();
+        }, 0);
+
+        const onPointerDown = (event: PointerEvent) => {
+            if (
+                event.target instanceof Node &&
+                hostRef.current?.contains(event.target)
+            ) {
+                return;
+            }
+            setOpen(false);
+        };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(false);
+                hostRef.current
+                    ?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')
+                    ?.focus();
+                return;
+            }
+            if (
+                event.key === "ArrowDown" ||
+                event.key === "ArrowUp" ||
+                event.key === "Home" ||
+                event.key === "End"
+            ) {
+                const enabled = enabledMenuItems();
+                if (enabled.length === 0) return;
+                event.preventDefault();
+                const currentIdx = enabled.findIndex(
+                    (item) => item === document.activeElement,
+                );
+                if (event.key === "Home") {
+                    enabled[0].focus();
+                    return;
+                }
+                if (event.key === "End") {
+                    enabled[enabled.length - 1].focus();
+                    return;
+                }
+                const delta = event.key === "ArrowDown" ? 1 : -1;
+                const nextIdx =
+                    currentIdx === -1
+                        ? delta > 0
+                            ? 0
+                            : enabled.length - 1
+                        : (currentIdx + delta + enabled.length) % enabled.length;
+                enabled[nextIdx].focus();
+            }
+        };
+
+        window.addEventListener("pointerdown", onPointerDown, {
+            capture: true,
+        });
+        window.addEventListener("keydown", onKeyDown);
+
+        return () => {
+            window.clearTimeout(focusTimer);
+            window.removeEventListener("pointerdown", onPointerDown, {
+                capture: true,
+            });
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, [open]);
+
+    return (
+        <div ref={hostRef} className="relative inline-flex">
+            <IconButton
+                label={label}
+                icon={icon}
+                active={open}
+                aria-expanded={open}
+                aria-haspopup="menu"
+                onClick={() => setOpen((current) => !current)}
+            />
+            {open ? (
+                <div
+                    ref={menuRef}
+                    role="menu"
+                    aria-label={label}
+                    className="mdx-animate-popover absolute right-0 top-full z-40 mt-1.5 min-w-[204px] rounded-[var(--mdx-radius-tab)] bg-[var(--mdx-surface-bg)] p-1 text-[13px] shadow-[var(--mdx-float-shadow)]"
+                >
+                    {items.map((item) => (
+                        <div key={item.id}>
+                            {item.separatorBefore ? (
+                                <div className="mx-1.5 my-1 border-t border-[var(--mdx-separator)]" />
+                            ) : null}
+                            <button
+                                type="button"
+                                role="menuitem"
+                                disabled={item.disabled}
+                                className={[
+                                    "flex w-full items-center gap-2 rounded-[var(--mdx-control-radius)] px-2.5 py-1.5 text-left outline-none transition-colors duration-[var(--mdx-dur-fast)] ease-[var(--mdx-ease-out)] disabled:cursor-not-allowed disabled:text-base-content/35",
+                                    item.destructive
+                                        ? "text-error hover:bg-error/10 focus-visible:bg-error/10 disabled:hover:bg-transparent"
+                                        : "text-base-content/85 hover:bg-[var(--mdx-control-hover-bg)] hover:text-base-content focus-visible:bg-[var(--mdx-control-hover-bg)] focus-visible:text-base-content disabled:hover:bg-transparent",
+                                ].join(" ")}
+                                onClick={() => {
+                                    setOpen(false);
+                                    item.onSelect();
+                                }}
+                            >
+                                {item.icon ? (
+                                    <span
+                                        aria-hidden="true"
+                                        className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center opacity-70 [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:stroke-[1.65]"
+                                    >
+                                        {item.icon}
+                                    </span>
+                                ) : null}
+                                <span className="min-w-0 flex-1 truncate">
+                                    {item.label}
+                                </span>
+                                {item.shortcut ? (
+                                    <span className="shrink-0 text-[11px] text-base-content/55">
+                                        {item.shortcut}
+                                    </span>
+                                ) : null}
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            ) : null}
+        </div>
     );
 }

@@ -1,10 +1,25 @@
 "use client";
 
-import { ChevronDown, ChevronRight } from "lucide-react";
+import {
+    ChevronRight,
+    File,
+    FileCode2,
+    FileImage,
+    FileText,
+    Folder,
+    FolderOpen,
+} from "lucide-react";
+import { useState } from "react";
 import type {
     DragEvent,
     MouseEvent as ReactMouseEvent,
 } from "react";
+import {
+    isImageFilePath,
+    isMarkdownFilePath,
+    isPdfFilePath,
+    isRenderableHtmlFilePath,
+} from "../lib/path";
 import type {
     FilteredFileTreeNode,
     HighlightSegment,
@@ -14,6 +29,7 @@ interface FileTreeNodeViewProps {
     node: FilteredFileTreeNode;
     depth: number;
     selectedPaths: Set<string>;
+    activeTabPath?: string | null;
     expandedPaths: Set<string>;
     searchActive: boolean;
     onSelect: (
@@ -37,6 +53,7 @@ export function FileTreeNodeView({
     node,
     depth,
     selectedPaths,
+    activeTabPath = null,
     expandedPaths,
     searchActive,
     onSelect,
@@ -46,25 +63,27 @@ export function FileTreeNodeView({
     onDragStart,
     onDropOnFolder,
 }: FileTreeNodeViewProps) {
+    const [dragOver, setDragOver] = useState(false);
     const isSelected = selectedPaths.has(node.path);
+    const isActiveFile =
+        node.kind === "file" && activeTabPath !== null && node.path === activeTabPath;
     const isFolder = node.kind === "folder";
     const isExpanded =
         isFolder && (searchActive || expandedPaths.has(node.path));
-    const paddingLeft = 12 + depth * 14;
+    const paddingLeft = 8 + depth * 14;
     const rowClassName = [
-        "flex h-7 w-full min-w-0 items-center gap-1 truncate pr-3 text-left text-sm outline-none",
-        isSelected
-            ? "bg-primary/10 text-base-content"
-            : // The sidebar's ground is base-200, so hovering used to paint the
-              // row the colour it already was and the pointer had no effect at
-              // all. This is the tone every other control in the app hovers to.
-              "text-base-content/85 hover:bg-[var(--mdx-control-hover-bg)]",
+        "mx-1.5 flex h-[28px] w-[calc(100%-0.75rem)] min-w-0 items-center gap-1.5 pr-2.5 text-left text-[13px]",
+        isFolder ? "text-base-content/80" : "text-base-content/88",
     ].join(" ");
 
     return (
         <div>
             <button
                 type="button"
+                data-mdx-tree-row=""
+                data-selected={isSelected ? "true" : undefined}
+                data-active-file={isActiveFile ? "true" : undefined}
+                data-drag-over={dragOver ? "true" : undefined}
                 className={rowClassName}
                 style={{ paddingLeft }}
                 title={node.path}
@@ -89,6 +108,14 @@ export function FileTreeNodeView({
                         ? (event) => {
                               event.preventDefault();
                               event.dataTransfer.dropEffect = "move";
+                              if (!dragOver) setDragOver(true);
+                          }
+                        : undefined
+                }
+                onDragLeave={
+                    isFolder
+                        ? () => {
+                              if (dragOver) setDragOver(false);
                           }
                         : undefined
                 }
@@ -96,6 +123,7 @@ export function FileTreeNodeView({
                     isFolder
                         ? (event) => {
                               event.preventDefault();
+                              setDragOver(false);
                               const fromPath =
                                   event.dataTransfer.getData("text/plain");
 
@@ -106,14 +134,29 @@ export function FileTreeNodeView({
                         : undefined
                 }
             >
-                <span className="inline-flex w-4 shrink-0 items-center justify-center text-base-content/65">
-                    {node.kind === "folder" ? (
-                        isExpanded ? (
-                            <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
-                        ) : (
-                            <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
-                        )
+                <span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-base-content/40">
+                    {isFolder ? (
+                        <ChevronRight
+                            aria-hidden="true"
+                            className={[
+                                "h-3 w-3 stroke-[1.75] transition-transform duration-[var(--mdx-dur-base)] ease-[var(--mdx-ease-out)]",
+                                isExpanded ? "rotate-90" : undefined,
+                            ]
+                                .filter(Boolean)
+                                .join(" ")}
+                        />
                     ) : null}
+                </span>
+                <span
+                    aria-hidden="true"
+                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center"
+                >
+                    <NodeGlyph
+                        kind={node.kind}
+                        path={node.path}
+                        expanded={isExpanded}
+                        active={isSelected || isActiveFile}
+                    />
                 </span>
                 <span className="min-w-0 flex-1 truncate">
                     <HighlightedName
@@ -126,7 +169,7 @@ export function FileTreeNodeView({
                 </span>
             </button>
 
-            {node.kind === "folder" && isExpanded ? (
+            {isFolder && isExpanded ? (
                 node.children.length > 0 ? (
                     <div>
                         {node.children.map((child) => (
@@ -135,6 +178,7 @@ export function FileTreeNodeView({
                                 node={child}
                                 depth={depth + 1}
                                 selectedPaths={selectedPaths}
+                                activeTabPath={activeTabPath}
                                 expandedPaths={expandedPaths}
                                 searchActive={searchActive}
                                 onSelect={onSelect}
@@ -148,8 +192,8 @@ export function FileTreeNodeView({
                     </div>
                 ) : (
                     <div
-                        className="h-6 truncate pr-2 text-xs text-base-content/65"
-                        style={{ paddingLeft: paddingLeft + 18 }}
+                        className="h-6 truncate pr-2 text-xs text-base-content/40"
+                        style={{ paddingLeft: paddingLeft + 28 }}
                     >
                         空文件夹
                     </div>
@@ -157,6 +201,51 @@ export function FileTreeNodeView({
             ) : null}
         </div>
     );
+}
+
+function NodeGlyph({
+    kind,
+    path,
+    expanded,
+    active,
+}: {
+    kind: FilteredFileTreeNode["kind"];
+    path: string;
+    expanded: boolean;
+    active: boolean;
+}) {
+    if (kind === "folder") {
+        const Icon = expanded ? FolderOpen : Folder;
+        return (
+            <Icon className="h-[14px] w-[14px] stroke-[1.6] text-base-content/50" />
+        );
+    }
+    if (isMarkdownFilePath(path)) {
+        return (
+            <FileText
+                className={[
+                    "h-[13.5px] w-[13.5px] stroke-[1.6]",
+                    active ? "text-primary" : "text-base-content/45",
+                ].join(" ")}
+            />
+        );
+    }
+    if (isImageFilePath(path)) {
+        return (
+            <FileImage className="h-[13.5px] w-[13.5px] stroke-[1.6] text-base-content/45" />
+        );
+    }
+    if (isRenderableHtmlFilePath(path)) {
+        return (
+            <FileCode2 className="h-[13.5px] w-[13.5px] stroke-[1.6] text-base-content/45" />
+        );
+    }
+    if (isPdfFilePath(path)) {
+        return (
+            <File className="h-[13.5px] w-[13.5px] stroke-[1.6] text-base-content/45" />
+        );
+    }
+    return <File className="h-[13.5px] w-[13.5px] stroke-[1.6] text-base-content/40" />;
 }
 
 export function shouldOpenFileTreeContextMenuFromClick(event: {
@@ -174,7 +263,7 @@ function HighlightedName({ segments }: { segments: HighlightSegment[] }) {
                     key={`${segment.text}-${index}`}
                     className={
                         segment.highlighted
-                            ? "bg-warning/25 text-base-content"
+                            ? "rounded-[2px] bg-warning/28 text-base-content"
                             : undefined
                     }
                 >

@@ -269,7 +269,7 @@ describe("document file safety with the adapter surface", () => {
     expect(editorText()).toContain("External");
     expect(editorText()).not.toContain("Disk");
     // A clean baseline means the title carries no dirty marker.
-    expect(host.textContent).not.toContain("● ");
+    expect(host.textContent).not.toContain("（未保存）");
   });
 
   it("keeps the user's edits when an external change arrives on a dirty document", async () => {
@@ -284,7 +284,7 @@ describe("document file safety with the adapter surface", () => {
       paste(surface(), "USER-EDIT");
       await flushPromises();
     });
-    expect(host.textContent).toContain("● note.md");
+    expect(host.textContent).toContain("note.md（未保存）");
 
     await act(async () => {
       externalChange();
@@ -294,7 +294,7 @@ describe("document file safety with the adapter surface", () => {
     expect(host.textContent).toContain("文件已被外部修改");
     expect(editorText()).toContain("USER-EDIT");
     expect(editorText()).not.toContain("External");
-    expect(host.textContent).toContain("● note.md");
+    expect(host.textContent).toContain("note.md（未保存）");
     expect(draftDelete).not.toHaveBeenCalled();
   });
 
@@ -310,7 +310,7 @@ describe("document file safety with the adapter surface", () => {
     expect(editorText()).toContain("USER-EDIT");
     expect(editorText()).toContain("External body");
     expect(host.textContent).not.toContain("文件已被外部修改");
-    expect(host.textContent).toContain("● note.md");
+    expect(host.textContent).toContain("note.md（未保存）");
     expect(draftDelete).not.toHaveBeenCalled();
     await act(async () => { externalChange(); await flushPromises(); });
     expect(editorText()).toContain("USER-EDIT");
@@ -334,7 +334,7 @@ describe("document file safety with the adapter surface", () => {
     expect(editorText()).toContain("USER-EDIT");
     expect(editorText()).toContain("External body");
     expect(host.textContent).not.toContain("文件已被外部修改");
-    expect(host.textContent).toContain("● note.md");
+    expect(host.textContent).toContain("note.md（未保存）");
   });
 
   it("does not resurrect an external read captured before a successful local save", async () => {
@@ -349,7 +349,7 @@ describe("document file safety with the adapter surface", () => {
     await act(async () => { getButton("保存").click(); await flushPromises(); });
     await act(async () => { resolveRead(documentFile(DISK_MARKDOWN, "base")); await flushPromises(); });
     expect(editorText()).toContain("USER-EDIT");
-    expect(host.textContent).not.toContain("● note.md");
+    expect(host.textContent).not.toContain("note.md（未保存）");
     expect(host.textContent).not.toContain("文件已被外部修改");
   });
 
@@ -455,7 +455,7 @@ describe("document file safety with the adapter surface", () => {
     expect(host.textContent).toContain("文件已被外部修改");
     expect(editorText()).toBe(editedMarkdown);
     expect(editorText()).toContain("USER-EDIT");
-    expect(host.textContent).toContain("● note.md");
+    expect(host.textContent).toContain("note.md（未保存）");
     expect(draftDelete).not.toHaveBeenCalled();
   });
 
@@ -550,7 +550,9 @@ describe("document file safety with the adapter surface", () => {
 
   function getButton(label: string) {
     const button = Array.from(host.querySelectorAll("button")).find(
-      (candidate) => candidate.textContent?.trim() === label,
+      (candidate) =>
+        (candidate.getAttribute("aria-label") ??
+          candidate.textContent?.trim()) === label,
     );
 
     if (!button) {
