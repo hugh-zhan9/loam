@@ -21,6 +21,19 @@ export interface SaveCompletedEvent {
     previousPath?: string;
 }
 
+export interface SaveRenameIntent {
+    rootPath: string;
+    fromPath: string;
+    newPath: string;
+}
+
+export interface SaveWriteIntent {
+    rootPath: string;
+    path: string;
+    previousPath?: string;
+    markdown: string;
+}
+
 export interface SaveTabEnvironment {
     getWorkspace: () => WorkspaceState;
     dispatch: (action: WorkspaceAction) => void;
@@ -29,6 +42,8 @@ export interface SaveTabEnvironment {
     alert: (message: string) => MaybePromise<void>;
     warn: (message: string, error: unknown) => void;
     refreshTree: (rootPath: string) => Promise<void>;
+    beforeRename?: (event: SaveRenameIntent) => void;
+    beforeWrite?: (event: SaveWriteIntent) => void;
     afterSave?: (event: SaveCompletedEvent) => MaybePromise<void>;
 }
 
@@ -119,11 +134,12 @@ export async function performSaveTab(
                 return false;
             }
 
+            const workspaceBeforePlan = environment.getWorkspace();
             const plan = planFirstSave({
                 currentPath: initialTab.path,
                 requestedName,
                 existingNames: collectSiblingNames(
-                    initialWorkspace.fileTree,
+                    workspaceBeforePlan.fileTree,
                     dirname(initialTab.path),
                 ),
                 needsRenameOnFirstSave: true,
@@ -140,9 +156,22 @@ export async function performSaveTab(
             }
 
             if (plan.kind === "rename_then_save") {
-                if (!isCurrentTabSnapshot(environment.getWorkspace(), originalSnapshot)) {
+                if (
+                    !isSameTabPath(
+                        environment.getWorkspace(),
+                        initialWorkspace.rootPath,
+                        tabId,
+                        initialTab.path,
+                    )
+                ) {
                     return false;
                 }
+
+                environment.beforeRename?.({
+                    rootPath: initialWorkspace.rootPath,
+                    fromPath: initialTab.path,
+                    newPath: plan.newPath,
+                });
 
                 const renameResult = await environment.invoke<PathChangeResult>(
                     "rename_path",
@@ -153,7 +182,21 @@ export async function performSaveTab(
                     },
                 );
 
-                if (!isCurrentTabSnapshot(environment.getWorkspace(), originalSnapshot)) {
+                const workspaceAfterRename = environment.getWorkspace();
+                const stillOriginalPath = isSameTabPath(
+                    workspaceAfterRename,
+                    initialWorkspace.rootPath,
+                    tabId,
+                    initialTab.path,
+                );
+                const alreadyRemappedToTarget = isSameTabPath(
+                    workspaceAfterRename,
+                    initialWorkspace.rootPath,
+                    tabId,
+                    renameResult.newPath,
+                );
+
+                if (!stillOriginalPath && !alreadyRemappedToTarget) {
                     return false;
                 }
 
@@ -171,17 +214,41 @@ export async function performSaveTab(
             }
         }
 
+        const workspaceBeforeWrite = environment.getWorkspace();
+        if (
+            !isSameTabPath(
+                workspaceBeforeWrite,
+                initialWorkspace.rootPath,
+                tabId,
+                path,
+            )
+        ) {
+            return false;
+        }
+
+        const tabBeforeWrite = workspaceBeforeWrite.tabs[tabId];
+        const markdownToWrite = tabBeforeWrite?.markdown ?? markdown;
+        const baseFingerprintToUse =
+            tabBeforeWrite?.baseFingerprint ?? originalSnapshot.baseFingerprint;
         const writePlan = {
             rootPath: initialWorkspace.rootPath,
             tabId,
             path,
-            markdown,
-            baseFingerprint: originalSnapshot.baseFingerprint,
+            markdown: markdownToWrite,
+            baseFingerprint: baseFingerprintToUse,
         };
+        const previousPath =
+            normalizeWorkspacePath(writePlan.path) ===
+            normalizeWorkspacePath(originalSnapshot.path)
+                ? undefined
+                : originalSnapshot.path;
 
-        if (!isCurrentTabSnapshot(environment.getWorkspace(), writePlan)) {
-            return false;
-        }
+        environment.beforeWrite?.({
+            rootPath: writePlan.rootPath,
+            path: writePlan.path,
+            ...(previousPath ? { previousPath } : {}),
+            markdown: writePlan.markdown,
+        });
 
         await environment.invoke("write_markdown_file", {
             rootPath: writePlan.rootPath,
@@ -199,15 +266,10 @@ export async function performSaveTab(
             environment.dispatch({
                 type: "tab/savedIfUnchanged",
                 tabId,
-                markdown,
+                markdown: writePlan.markdown,
                 fingerprint: savedFingerprint,
             });
             try {
-                const previousPath =
-                    normalizeWorkspacePath(writePlan.path) ===
-                    normalizeWorkspacePath(originalSnapshot.path)
-                        ? undefined
-                        : originalSnapshot.path;
                 const completedEvent: SaveCompletedEvent = {
                     rootPath: writePlan.rootPath,
                     path: writePlan.path,
@@ -265,6 +327,21 @@ export function isCurrentTabSnapshot(
         normalizeWorkspacePath(tab.path) ===
             normalizeWorkspacePath(snapshot.path) &&
         tab.markdown === snapshot.markdown
+    );
+}
+
+function isSameTabPath(
+    workspace: WorkspaceState,
+    rootPath: string,
+    tabId: string,
+    path: string,
+) {
+    const tab = workspace.tabs[tabId];
+
+    return (
+        workspace.rootPath === rootPath &&
+        tab !== undefined &&
+        normalizeWorkspacePath(tab.path) === normalizeWorkspacePath(path)
     );
 }
 

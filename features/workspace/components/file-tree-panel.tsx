@@ -1,6 +1,7 @@
 "use client";
 
 import {
+    memo,
     useCallback,
     useEffect,
     useMemo,
@@ -16,6 +17,7 @@ import type {
     MouseEvent as ReactMouseEvent,
     SetStateAction,
 } from "react";
+import { documentFingerprint } from "@/features/file-watch/lib/external-change";
 import {
     focusedTreeNodes,
     getFileTreeParentPath,
@@ -48,6 +50,8 @@ import { useAppDialogs } from "./app-dialogs";
 import { EmptyState } from "../../../common/components/ui-controls";
 import { createFileTreeEmptyState } from "../lib/empty-state-copy";
 
+const EMPTY_MARKDOWN_FINGERPRINT = documentFingerprint("");
+
 interface FileTreePanelProps {
     rootPath: string;
     fileTree: FileTreeNode[];
@@ -62,6 +66,8 @@ interface FileTreePanelProps {
     preferences: AppPreferences;
     activeTabPath: string | null;
     onActionsChange: (actions: WorkspaceFileTreeActions | null) => void;
+    onSelfFileCreated?: (path: string) => void;
+    onSelfPathRenamed?: (fromPath: string, toPath: string) => void;
     onSearchQueryChange: (query: string) => void;
     onSearchCaseSensitiveToggle: () => void;
     onSearchResultClick: (result: WorkspaceSearchResultItem) => void;
@@ -91,7 +97,7 @@ interface ActionNode {
     path: string;
 }
 
-export function FileTreePanel({
+export const FileTreePanel = memo(function FileTreePanel({
     rootPath,
     fileTree,
     treeFilterQuery,
@@ -104,6 +110,8 @@ export function FileTreePanel({
     preferences,
     activeTabPath,
     onActionsChange,
+    onSelfFileCreated,
+    onSelfPathRenamed,
     onSearchQueryChange,
     onSearchCaseSensitiveToggle,
     onSearchResultClick,
@@ -121,6 +129,11 @@ export function FileTreePanel({
         null,
     );
     const [message, setMessage] = useState<string | null>(null);
+    const fileTreeRef = useRef(fileTree);
+    useEffect(() => {
+        fileTreeRef.current = fileTree;
+    }, [fileTree]);
+    const creatingMarkdownFileRef = useRef(false);
     const refreshSequenceRef = useRef(0);
     const refreshPromiseRef = useRef<Promise<void> | null>(null);
     const refreshPendingRef = useRef(false);
@@ -135,15 +148,23 @@ export function FileTreePanel({
      * the tree loads, and an empty tree in the meantime says nothing useful.
      */
     const focusedNodes = useMemo(() => {
+        if (collapsed) {
+            return [];
+        }
+
         if (!focusPath) {
             return fileTree;
         }
 
         return focusedTreeNodes(fileTree, focusPath) ?? fileTree;
-    }, [fileTree, focusPath]);
+    }, [collapsed, fileTree, focusPath]);
     const visibleNodes = useMemo(() => {
+        if (collapsed) {
+            return [];
+        }
+
         return filterTreeByName(focusedNodes, treeFilterQuery);
-    }, [focusedNodes, treeFilterQuery]);
+    }, [collapsed, focusedNodes, treeFilterQuery]);
     const actionTargetNode = useMemo(() => {
         if (selectedPath) {
             const selectedNode = findNodeByPath(fileTree, selectedPath);
@@ -166,12 +187,14 @@ export function FileTreePanel({
     }, [fileTree, selectedPaths]);
     const visibleNodeOrder = useMemo(
         () =>
-            flattenVisibleFileTreeNodes(
-                visibleNodes,
-                expandedPaths,
-                searchActive,
-            ),
-        [expandedPaths, searchActive, visibleNodes],
+            collapsed
+                ? []
+                : flattenVisibleFileTreeNodes(
+                      visibleNodes,
+                      expandedPaths,
+                      searchActive,
+                  ),
+        [collapsed, expandedPaths, searchActive, visibleNodes],
     );
 
     useEffect(() => {
@@ -301,6 +324,11 @@ export function FileTreePanel({
 
     const createMarkdownFile = useCallback(
         async (parentDir: string) => {
+            if (creatingMarkdownFileRef.current) {
+                return;
+            }
+
+            creatingMarkdownFileRef.current = true;
             try {
                 const created = await invokeTauri<CreateNodeResult>(
                     "create_markdown_file",
@@ -312,6 +340,7 @@ export function FileTreePanel({
                     },
                 );
 
+                onSelfFileCreated?.(created.path);
                 selectSinglePath(created.path, setSelectedPath, setSelectedPaths);
                 expandPath(parentDir, setExpandedPaths);
                 dispatch({
@@ -323,15 +352,32 @@ export function FileTreePanel({
                         dirty: false,
                         needsRenameOnFirstSave:
                             created.needsRenameOnFirstSave ?? false,
-                        baseFingerprint: null,
+                        markdown: "",
+                        baseFingerprint: EMPTY_MARKDOWN_FINGERPRINT,
                     },
                 });
-                await refreshTree();
+                const normalizedParentDir = normalizeWorkspacePath(parentDir);
+                const parentInTree =
+                    normalizedParentDir === normalizeWorkspacePath(rootPath) ||
+                    Boolean(
+                        findNodeByPath(fileTreeRef.current, normalizedParentDir),
+                    );
+                if (parentInTree) {
+                    dispatch({
+                        type: "tree/fileInserted",
+                        path: created.path,
+                        name: created.name,
+                    });
+                } else {
+                    await refreshTree();
+                }
             } catch (error) {
                 showError(error, "创建 Markdown 文档失败。");
+            } finally {
+                creatingMarkdownFileRef.current = false;
             }
         },
-        [dispatch, refreshTree, rootPath, showError],
+        [dispatch, onSelfFileCreated, refreshTree, rootPath, showError],
     );
 
     const createFolderAtSelection = useCallback(async () => {
@@ -356,17 +402,22 @@ export function FileTreePanel({
             }
 
             try {
+                const targetName =
+                    node.kind === "file"
+                        ? withMarkdownExtension(name.trim(), node.name)
+                        : name.trim();
                 const renamed = await invokeTauri<PathChangeResult>(
                     "rename_path",
                     {
                         rootPath,
                         fromPath: node.path,
-                        newName:
-                            node.kind === "file"
-                                ? withMarkdownExtension(name.trim(), node.name)
-                                : name.trim(),
+                        newName: targetName,
                     },
                 );
+
+                if (node.kind === "file") {
+                    onSelfPathRenamed?.(renamed.oldPath, renamed.newPath);
+                }
 
                 dispatch(
                     node.kind === "file"
@@ -394,7 +445,7 @@ export function FileTreePanel({
                 showError(error, "重命名失败。");
             }
         },
-        [dialogs, dispatch, refreshTree, rootPath, showError],
+        [dialogs, dispatch, onSelfPathRenamed, refreshTree, rootPath, showError],
     );
 
     const deleteNode = useCallback(
@@ -958,7 +1009,7 @@ export function FileTreePanel({
             ) : null}
         </aside>
     );
-}
+});
 
 async function invokeTauri<T = unknown>(
     command: string,

@@ -129,7 +129,7 @@ function WorkspaceAppInner({ session }: { session?: WorkspaceWindowSession }) {
     }, [chooseWorkspaceWithGuard]);
 
     useCliWorkspaceSync(workspace);
-    useWorkspaceFrontendHeartbeat(workspace);
+    useWorkspaceFrontendHeartbeat(workspaceRef, workspace?.rootPath ?? null);
     useWorkspaceMenuEvents(workspaceActionsRef, chooseWorkspaceRef);
     useWorkspaceOpenFolderStartupAction(chooseWorkspaceWithGuard);
     useWorkspaceCloseGuard(workspaceRef, dialogs, persistCurrentWindowSize);
@@ -461,7 +461,10 @@ function useCliWorkspaceSync(workspace: WorkspaceState | null) {
     }, [workspace]);
 }
 
-function useWorkspaceFrontendHeartbeat(workspace: WorkspaceState | null) {
+function useWorkspaceFrontendHeartbeat(
+    workspaceRef: RefObject<WorkspaceState | null>,
+    rootPath: string | null,
+) {
     useEffect(() => {
         if (!isTauriRuntime()) {
             return;
@@ -474,7 +477,7 @@ function useWorkspaceFrontendHeartbeat(workspace: WorkspaceState | null) {
                 return;
             }
 
-            void syncCliFrontendHeartbeat(workspace).catch((error) => {
+            void syncCliFrontendHeartbeat(workspaceRef.current).catch((error) => {
                 console.warn("Failed to sync workspace frontend heartbeat.", error);
             });
         };
@@ -492,7 +495,7 @@ function useWorkspaceFrontendHeartbeat(workspace: WorkspaceState | null) {
             window.removeEventListener("pageshow", sendHeartbeat);
             document.removeEventListener("visibilitychange", sendHeartbeat);
         };
-    }, [workspace]);
+    }, [rootPath, workspaceRef]);
 }
 
 function isTauriRuntime() {

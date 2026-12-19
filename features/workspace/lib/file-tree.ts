@@ -104,6 +104,184 @@ export function isPathWithinFolder(path: string, folderPath: string) {
     );
 }
 
+export function insertFileIntoTree(
+    nodes: FileTreeNode[],
+    rootPath: string,
+    filePath: string,
+    name: string,
+): FileTreeNode[] | null {
+    const normalizedRoot = normalizeWorkspacePath(rootPath);
+    const normalizedFilePath = normalizeWorkspacePath(filePath);
+    const parentPath = getFileTreeParentPath(normalizedFilePath);
+
+    if (!normalizedFilePath || !name.trim()) {
+        return null;
+    }
+
+    const fileNode: FileTreeNode = {
+        kind: "file",
+        name: name.trim(),
+        path: normalizedFilePath,
+    };
+
+    if (parentPath === normalizedRoot) {
+        return insertSortedNode(nodes, fileNode);
+    }
+
+    return insertIntoFolder(nodes, parentPath, fileNode);
+}
+
+export function renameFileInTree(
+    nodes: FileTreeNode[],
+    rootPath: string,
+    fromPath: string,
+    toPath: string,
+): FileTreeNode[] | null {
+    const normalizedFrom = normalizeWorkspacePath(fromPath);
+    const normalizedTo = normalizeWorkspacePath(toPath);
+
+    if (!normalizedFrom || !normalizedTo || normalizedFrom === normalizedTo) {
+        return null;
+    }
+
+    const removed = removeFileFromTree(nodes, normalizedFrom);
+
+    if (!removed.removed) {
+        return null;
+    }
+
+    const nextName =
+        normalizedTo.split("/").filter(Boolean).at(-1) ?? normalizedTo;
+
+    return (
+        insertFileIntoTree(removed.nodes, rootPath, normalizedTo, nextName) ??
+        removed.nodes
+    );
+}
+
+export function fileTreeStructureEqual(
+    left: readonly FileTreeNode[],
+    right: readonly FileTreeNode[],
+): boolean {
+    if (left.length !== right.length) {
+        return false;
+    }
+
+    for (let index = 0; index < left.length; index += 1) {
+        const a = left[index];
+        const b = right[index];
+
+        if (a.kind !== b.kind || a.path !== b.path || a.name !== b.name) {
+            return false;
+        }
+
+        if (
+            a.kind === "folder" &&
+            b.kind === "folder" &&
+            !fileTreeStructureEqual(a.children, b.children)
+        ) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function insertSortedNode(
+    nodes: FileTreeNode[],
+    fileNode: FileTreeNode,
+): FileTreeNode[] {
+    if (
+        nodes.some(
+            (existing) =>
+                existing.path === fileNode.path ||
+                (existing.kind === fileNode.kind &&
+                    existing.name.toLowerCase() ===
+                        fileNode.name.toLowerCase()),
+        )
+    ) {
+        return nodes;
+    }
+
+    return [...nodes, fileNode].sort(compareTreeNodes);
+}
+
+function insertIntoFolder(
+    nodes: FileTreeNode[],
+    folderPath: string,
+    fileNode: FileTreeNode,
+): FileTreeNode[] | null {
+    for (let index = 0; index < nodes.length; index += 1) {
+        const node = nodes[index];
+
+        if (node.kind !== "folder") {
+            continue;
+        }
+
+        if (node.path === folderPath) {
+            const nextChildren = insertSortedNode(node.children, fileNode);
+
+            if (nextChildren === node.children) {
+                return nodes;
+            }
+
+            const next = [...nodes];
+            next[index] = { ...node, children: nextChildren };
+            return next;
+        }
+
+        if (isPathWithinFolder(folderPath, node.path)) {
+            const updatedChildren = insertIntoFolder(
+                node.children,
+                folderPath,
+                fileNode,
+            );
+
+            if (updatedChildren === null) {
+                return null;
+            }
+
+            if (updatedChildren === node.children) {
+                return nodes;
+            }
+
+            const next = [...nodes];
+            next[index] = { ...node, children: updatedChildren };
+            return next;
+        }
+    }
+
+    return null;
+}
+
+function removeFileFromTree(
+    nodes: FileTreeNode[],
+    targetPath: string,
+): { nodes: FileTreeNode[]; removed: boolean } {
+    for (let index = 0; index < nodes.length; index += 1) {
+        const node = nodes[index];
+
+        if (node.kind === "file" && node.path === targetPath) {
+            return {
+                nodes: [...nodes.slice(0, index), ...nodes.slice(index + 1)],
+                removed: true,
+            };
+        }
+
+        if (node.kind === "folder" && isPathWithinFolder(targetPath, node.path)) {
+            const childResult = removeFileFromTree(node.children, targetPath);
+
+            if (childResult.removed) {
+                const next = [...nodes];
+                next[index] = { ...node, children: childResult.nodes };
+                return { nodes: next, removed: true };
+            }
+        }
+    }
+
+    return { nodes, removed: false };
+}
+
 function buildFolderChildren(
     rawNodes: FileTreeNode[],
     parentPath: string,

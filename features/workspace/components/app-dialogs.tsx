@@ -319,6 +319,8 @@ function DialogBody({
                                     return;
                                 }
                                 if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    event.stopPropagation();
                                     submitPrompt();
                                 }
                             }}

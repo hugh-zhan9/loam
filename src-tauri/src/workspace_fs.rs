@@ -803,17 +803,15 @@ fn scan_dir(
                 continue;
             }
 
-            if let Ok(canonical_path) = fs::canonicalize(&path) {
-                if canonical_path.starts_with(root) {
-                    entries.push(CandidateNode::Folder(canonical_path));
-                }
+            // `root` is already canonicalized and `DirEntry::file_type()` does
+            // not follow symlinks, so `is_dir()`/`is_file()` entries inside
+            // `dir` are already canonical workspace paths without paying a
+            // per-entry `realpath` syscall.
+            if path.starts_with(root) {
+                entries.push(CandidateNode::Folder(path));
             }
-        } else if file_type.is_file() && !is_hidden_file(&name) {
-            if let Ok(canonical_path) = fs::canonicalize(&path) {
-                if canonical_path.starts_with(root) {
-                    entries.push(CandidateNode::File(canonical_path));
-                }
-            }
+        } else if file_type.is_file() && !is_hidden_file(&name) && path.starts_with(root) {
+            entries.push(CandidateNode::File(path));
         }
     }
 

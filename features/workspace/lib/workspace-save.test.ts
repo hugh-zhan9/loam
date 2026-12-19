@@ -333,6 +333,186 @@ describe("workspace save coordination", () => {
         expect(workspace.tabs["tab-1"].dirty).toBe(true);
     });
 
+    it("still renames tab and writes latest content when markdown edits arrive during first-save rename", async () => {
+        let workspace = withTab(
+            createWorkspaceState("/tmp/ws"),
+            createTab({
+                path: "/tmp/ws/Untitled.md",
+                title: "Untitled.md",
+                markdown: "# 原始内容",
+                baseFingerprint: "empty-fp",
+                needsRenameOnFirstSave: true,
+            }),
+        );
+        const writes: Array<{ path: string; content: string }> = [];
+        const refreshTree = vi.fn(async () => {});
+        const afterSave = vi.fn();
+        const queue = createTabSaveQueue({
+            getWorkspace: () => workspace,
+            dispatch: (action) => {
+                workspace = workspaceReducer(workspace, action);
+            },
+            invoke: createInvoke((command, args) => {
+                if (command === "rename_path") {
+                    // Simulate an edit arriving while rename_path is in flight
+                    // (e.g., stray Enter or rapid typing after confirming save).
+                    workspace = workspaceReducer(workspace, {
+                        type: "tab/contentChanged",
+                        tabId: "tab-1",
+                        markdown: "# 原始内容\n\n补充内容",
+                    });
+
+                    return {
+                        oldPath: "/tmp/ws/Untitled.md",
+                        newPath: "/tmp/ws/问题复核.md",
+                    };
+                }
+
+                if (command === "write_markdown_file") {
+                    writes.push({
+                        path: String(args.path),
+                        content: String(args.content),
+                    });
+                }
+
+                return undefined;
+            }),
+            promptName: () => "问题复核",
+            alert: vi.fn(),
+            warn: vi.fn(),
+            refreshTree,
+            afterSave,
+        });
+
+        await expect(queue.saveTab("tab-1")).resolves.toBe(true);
+        expect(workspace.tabs["tab-1"].path).toBe("/tmp/ws/问题复核.md");
+        expect(workspace.tabs["tab-1"].title).toBe("问题复核.md");
+        expect(workspace.tabs["tab-1"].needsRenameOnFirstSave).toBe(false);
+        expect(workspace.tabs["tab-1"].dirty).toBe(false);
+        expect(writes).toEqual([
+            {
+                path: "/tmp/ws/问题复核.md",
+                content: "# 原始内容\n\n补充内容",
+            },
+        ]);
+        expect(refreshTree).toHaveBeenCalledWith("/tmp/ws");
+        expect(afterSave).toHaveBeenCalledWith({
+            rootPath: "/tmp/ws",
+            path: "/tmp/ws/问题复核.md",
+            previousPath: "/tmp/ws/Untitled.md",
+        });
+    });
+
+    it("still writes content and clears needsRenameOnFirstSave when file watch remaps the tab to the renamed target during rename_path", async () => {
+        let workspace = withTab(
+            createWorkspaceState("/tmp/ws"),
+            createTab({
+                path: "/tmp/ws/Untitled.md",
+                title: "Untitled.md",
+                markdown: "# 复核记录",
+                baseFingerprint: "empty-fp",
+                needsRenameOnFirstSave: true,
+            }),
+        );
+        const writes: Array<{ path: string; content: string }> = [];
+        const refreshTree = vi.fn(async () => {});
+        const queue = createTabSaveQueue({
+            getWorkspace: () => workspace,
+            dispatch: (action) => {
+                workspace = workspaceReducer(workspace, action);
+            },
+            invoke: createInvoke((command, args) => {
+                if (command === "rename_path") {
+                    workspace = workspaceReducer(workspace, {
+                        type: "tab/pathRemapped",
+                        fromPath: "/tmp/ws/Untitled.md",
+                        toPath: "/tmp/ws/问题复核.md",
+                    });
+
+                    return {
+                        oldPath: "/tmp/ws/Untitled.md",
+                        newPath: "/tmp/ws/问题复核.md",
+                    };
+                }
+
+                if (command === "write_markdown_file") {
+                    writes.push({
+                        path: String(args.path),
+                        content: String(args.content),
+                    });
+                }
+
+                return undefined;
+            }),
+            promptName: () => "问题复核",
+            alert: vi.fn(),
+            warn: vi.fn(),
+            refreshTree,
+        });
+
+        await expect(queue.saveTab("tab-1")).resolves.toBe(true);
+        expect(workspace.tabs["tab-1"].path).toBe("/tmp/ws/问题复核.md");
+        expect(workspace.tabs["tab-1"].needsRenameOnFirstSave).toBe(false);
+        expect(workspace.tabs["tab-1"].dirty).toBe(false);
+        expect(writes).toEqual([
+            { path: "/tmp/ws/问题复核.md", content: "# 复核记录" },
+        ]);
+        expect(refreshTree).toHaveBeenCalledWith("/tmp/ws");
+    });
+
+    it("writes latest markdown when content changes while the first-save filename prompt is open", async () => {
+        let workspace = withTab(
+            createWorkspaceState("/tmp/ws"),
+            createTab({
+                path: "/tmp/ws/Untitled.md",
+                title: "Untitled.md",
+                markdown: "初始",
+                baseFingerprint: "empty-fp",
+                needsRenameOnFirstSave: true,
+            }),
+        );
+        const writes: Array<{ path: string; content: string }> = [];
+        const queue = createTabSaveQueue({
+            getWorkspace: () => workspace,
+            dispatch: (action) => {
+                workspace = workspaceReducer(workspace, action);
+            },
+            invoke: createInvoke((command, args) => {
+                if (command === "rename_path") {
+                    return {
+                        oldPath: "/tmp/ws/Untitled.md",
+                        newPath: "/tmp/ws/问题复核.md",
+                    };
+                }
+                if (command === "write_markdown_file") {
+                    writes.push({
+                        path: String(args.path),
+                        content: String(args.content),
+                    });
+                }
+                return undefined;
+            }),
+            promptName: async () => {
+                workspace = workspaceReducer(workspace, {
+                    type: "tab/contentChanged",
+                    tabId: "tab-1",
+                    markdown: "初始+IME提交",
+                });
+                return "问题复核";
+            },
+            alert: vi.fn(),
+            warn: vi.fn(),
+            refreshTree: vi.fn(async () => {}),
+        });
+
+        await expect(queue.saveTab("tab-1")).resolves.toBe(true);
+        expect(writes).toEqual([
+            { path: "/tmp/ws/问题复核.md", content: "初始+IME提交" },
+        ]);
+        expect(workspace.tabs["tab-1"].path).toBe("/tmp/ws/问题复核.md");
+        expect(workspace.tabs["tab-1"].dirty).toBe(false);
+    });
+
     it("skips refresh when the workspace root changes during save", async () => {
         let workspace = withTab(
             createWorkspaceState("/tmp/ws"),

@@ -61,10 +61,19 @@ export function useNotePages(
         group: NoteGroup;
         query: string;
         focusPath: string | null;
+        excludeDirs?: readonly string[];
         revalidateKey: string;
     },
 ): NotePagesState {
-    const { group, query, focusPath, revalidateKey } = request;
+    const { group, query, focusPath, excludeDirs, revalidateKey } = request;
+    const excludeDirsKey = useMemo(
+        () => (excludeDirs ?? []).join("\u0001"),
+        [excludeDirs],
+    );
+    const stableExcludeDirs = useMemo(
+        () => (excludeDirsKey.length > 0 ? excludeDirsKey.split("\u0001") : []),
+        [excludeDirsKey],
+    );
     const [loaded, setLoaded] = useState<LoadedPage | null>(null);
     /**
      * How many rows are being asked for, and what for.
@@ -85,9 +94,14 @@ export function useNotePages(
      */
     const key =
         rootPath !== null && isDesktop
-            ? [rootPath, group, query, focusPath ?? "", revalidateKey].join(
-                  "\u0000",
-              )
+            ? [
+                  rootPath,
+                  group,
+                  query,
+                  focusPath ?? "",
+                  excludeDirsKey,
+                  revalidateKey,
+              ].join("\u0000")
             : null;
     const wanted = window_.key === key ? window_.size : PAGE_SIZE;
     const target = key === null ? null : `${key}\u0000${wanted}`;
@@ -105,6 +119,7 @@ export function useNotePages(
             group,
             query,
             focusPath,
+            excludeDirs: stableExcludeDirs,
             offset: 0,
             limit: wanted,
         })
@@ -137,7 +152,7 @@ export function useNotePages(
             });
         // `target` carries the group, the filter and the window, so it is the
         // one thing that decides whether this has to be asked again.
-    }, [focusPath, group, query, rootPath, target, wanted]);
+    }, [focusPath, group, query, rootPath, stableExcludeDirs, target, wanted]);
 
     const loadMore = useCallback(() => {
         if (key === null) return;

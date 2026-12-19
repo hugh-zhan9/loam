@@ -20,5 +20,8 @@ export async function loadNotePage(
         focusPath: request.focusPath,
         offset: request.offset,
         limit: request.limit,
+        options: {
+            excludeDirs: [...(request.excludeDirs ?? [])],
+        },
     });
 }

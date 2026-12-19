@@ -26,28 +26,46 @@ export interface DecideWorkspaceExternalChangeOptions {
     workspace: WorkspaceState;
     event: FrontendFileWatchEvent;
     selfWrite: SelfWriteMarker | null;
+    selfWrites?: readonly SelfWriteMarker[];
 }
 
 export function decideWorkspaceExternalChange({
     workspace,
     event,
     selfWrite,
+    selfWrites,
 }: DecideWorkspaceExternalChangeOptions): WorkspaceExternalChangeDecision {
     const path = normalizeWorkspacePath(event.path);
+    const activeSelfWrites = collectSelfWrites(selfWrite, selfWrites);
 
     if (
-        event.kind === "changed" &&
-        selfWrite &&
-        normalizeWorkspacePath(selfWrite.path) === path &&
+        (event.kind === "changed" || event.kind === "created") &&
         event.fingerprint !== undefined &&
-        event.fingerprint ===
-            (selfWrite.fingerprint ?? documentFingerprint(selfWrite.markdown))
+        event.fingerprint !== null &&
+        activeSelfWrites.some(
+            (marker) =>
+                normalizeWorkspacePath(marker.path) === path &&
+                event.fingerprint ===
+                    (marker.fingerprint ??
+                        documentFingerprint(marker.markdown)),
+        )
     ) {
         return { kind: "ignore" };
     }
 
     if (event.kind === "renamed") {
         const toPath = normalizeWorkspacePath(event.newPath);
+
+        if (
+            activeSelfWrites.some(
+                (marker) =>
+                    marker.previousPath !== undefined &&
+                    normalizeWorkspacePath(marker.previousPath) === path &&
+                    normalizeWorkspacePath(marker.path) === toPath,
+            )
+        ) {
+            return { kind: "ignore" };
+        }
 
         return {
             kind: "remapPathAndPrefix",
@@ -59,6 +77,19 @@ export function decideWorkspaceExternalChange({
     }
 
     const tab = findOpenTabByPath(workspace, path);
+
+    if (
+        !tab &&
+        (event.kind === "changed" || event.kind === "deleted") &&
+        (event.fingerprint === undefined || event.fingerprint === null) &&
+        activeSelfWrites.some(
+            (marker) =>
+                marker.previousPath !== undefined &&
+                normalizeWorkspacePath(marker.previousPath) === path,
+        )
+    ) {
+        return { kind: "ignore" };
+    }
 
     if (event.kind === "created") {
         if (!tab) {
@@ -86,6 +117,17 @@ export function decideWorkspaceExternalChange({
     return tab.dirty
         ? { kind: "showConflict", tabId: tab.tabId, path }
         : { kind: "reloadCleanTab", tabId: tab.tabId, path };
+}
+
+function collectSelfWrites(
+    selfWrite: SelfWriteMarker | null,
+    selfWrites?: readonly SelfWriteMarker[],
+): SelfWriteMarker[] {
+    if (!selfWrites || selfWrites.length === 0) {
+        return selfWrite ? [selfWrite] : [];
+    }
+
+    return selfWrite ? [selfWrite, ...selfWrites] : [...selfWrites];
 }
 
 function findOpenTabByPath(

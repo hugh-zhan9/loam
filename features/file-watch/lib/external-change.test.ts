@@ -200,6 +200,77 @@ describe("decideWorkspaceExternalChange", () => {
             dirty: true,
         });
     });
+
+    it("ignores a delayed self-create event even after the user starts editing the new tab", () => {
+        const workspace = openMarkdownTab({
+            dirty: true,
+            path: "/tmp/ws/Untitled.md",
+            tabId: "tab-1",
+        });
+        const selfWrite: SelfWriteMarker = {
+            path: "/tmp/ws/Untitled.md",
+            markdown: "",
+        };
+
+        const decision = decideWorkspaceExternalChange({
+            workspace,
+            event: created(
+                "/tmp/ws/Untitled.md",
+                "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            ),
+            selfWrite,
+        });
+
+        expect(decision).toEqual({ kind: "ignore" });
+    });
+
+    it("ignores a macOS FSEvents rename echo for the old path after a self-rename when no tab points there", () => {
+        const workspace = openMarkdownTab({
+            dirty: false,
+            path: "/tmp/ws/问题复核.md",
+            tabId: "tab-1",
+        });
+        const selfWrite: SelfWriteMarker = {
+            path: "/tmp/ws/问题复核.md",
+            previousPath: "/tmp/ws/Untitled.md",
+            markdown: "saved markdown",
+        };
+
+        const decision = decideWorkspaceExternalChange({
+            workspace,
+            event: changed("/tmp/ws/Untitled.md"),
+            selfWrite,
+        });
+
+        expect(decision).toEqual({ kind: "ignore" });
+    });
+
+    it("still refreshes the tree if a new file with content is externally created at the old renamed-from path", () => {
+        const workspace = openMarkdownTab({
+            dirty: false,
+            path: "/tmp/ws/问题复核.md",
+            tabId: "tab-1",
+        });
+        const selfWrite: SelfWriteMarker = {
+            path: "/tmp/ws/问题复核.md",
+            previousPath: "/tmp/ws/Untitled.md",
+            markdown: "saved markdown",
+        };
+
+        const decision = decideWorkspaceExternalChange({
+            workspace,
+            event: created(
+                "/tmp/ws/Untitled.md",
+                "4c2b1e04ab104cebfb35412326e743633a14bf54708ed85d1e951ce7cb184d62",
+            ),
+            selfWrite,
+        });
+
+        expect(decision).toEqual({
+            kind: "refreshTree",
+            path: "/tmp/ws/Untitled.md",
+        });
+    });
 });
 
 function openMarkdownTab({
@@ -253,11 +324,12 @@ function deleted(path: string): FrontendFileWatchEvent {
     };
 }
 
-function created(path: string): FrontendFileWatchEvent {
+function created(path: string, fingerprint?: string): FrontendFileWatchEvent {
     return {
         kind: "created",
         watchId: "watch-1",
         path,
+        ...(fingerprint === undefined ? {} : { fingerprint }),
         eventTime: "2026-06-10T00:00:00.000Z",
     };
 }

@@ -15,6 +15,7 @@ export type FrontendFileWatchEvent =
 
 export interface SelfWriteMarker {
     path: string;
+    previousPath?: string;
     markdown: string;
     fingerprint?: string;
 }

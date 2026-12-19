@@ -348,6 +348,11 @@ export type WorkspaceAction =
           fileTree: FileTreeNode[];
       }
     | {
+          type: "tree/fileInserted";
+          path: string;
+          name: string;
+      }
+    | {
           type: "tab/opened";
           tab: WorkspaceTab;
       }

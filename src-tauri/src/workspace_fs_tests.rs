@@ -46,6 +46,29 @@ fn scan_workspace_returns_folders_and_visible_files() {
     assert_eq!(names, vec!["docs", "a.md", "b.markdown", "image.png"]);
 }
 
+#[cfg(unix)]
+#[test]
+fn scan_workspace_skips_symlinks_without_per_entry_canonicalize() {
+    use std::os::unix::fs::symlink;
+
+    let root = tempdir().unwrap();
+    let outside = tempdir().unwrap();
+    std::fs::write(root.path().join("real.md"), "# Real").unwrap();
+    std::fs::write(outside.path().join("secret.md"), "# Secret").unwrap();
+    std::fs::create_dir(outside.path().join("secret-dir")).unwrap();
+    std::fs::write(outside.path().join("secret-dir/nested.md"), "# Nested").unwrap();
+    symlink(outside.path().join("secret.md"), root.path().join("link.md")).unwrap();
+    symlink(
+        outside.path().join("secret-dir"),
+        root.path().join("link-dir"),
+    )
+    .unwrap();
+
+    let scanned = scan_workspace_sync(root.path().to_string_lossy().into_owned(), None).unwrap();
+    let names = collect_tree_names(&scanned.nodes);
+    assert_eq!(names, vec!["real.md"]);
+}
+
 #[test]
 fn scan_workspace_filters_custom_directories() {
     let root = tempdir().unwrap();

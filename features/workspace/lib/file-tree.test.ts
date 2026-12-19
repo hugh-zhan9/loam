@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildFileTree, focusedTreeNodes } from "./file-tree";
+import {
+    buildFileTree,
+    fileTreeStructureEqual,
+    focusedTreeNodes,
+    insertFileIntoTree,
+    renameFileInTree,
+} from "./file-tree";
 import { filterTreeByName } from "./tree-filter";
 import type { FileTreeNode } from "./types";
 
@@ -264,5 +270,66 @@ describe("focusedTreeNodes", () => {
         expect(focusedTreeNodes(tree, "/tmp/ws/gone")).toBeNull();
         // A file is not a folder to look inside.
         expect(focusedTreeNodes(tree, "/tmp/ws/index.md")).toBeNull();
+    });
+});
+
+describe("optimistic file tree updates", () => {
+    it("inserts and renames files in sorted order in root and nested folders", () => {
+        const initial = expectBuiltTree([
+            {
+                kind: "folder",
+                name: "docs",
+                path: `${root}/docs`,
+                children: [
+                    { kind: "file", name: "a.md", path: `${root}/docs/a.md` },
+                ],
+            },
+            { kind: "file", name: "z.md", path: `${root}/z.md` },
+        ]);
+
+        const insertedRoot = insertFileIntoTree(
+            initial,
+            root,
+            `${root}/Untitled.md`,
+            "Untitled.md",
+        );
+        expect(insertedRoot?.map((n) => n.name)).toEqual([
+            "docs",
+            "Untitled.md",
+            "z.md",
+        ]);
+
+        const renamedRoot = renameFileInTree(
+            insertedRoot!,
+            root,
+            `${root}/Untitled.md`,
+            `${root}/问题复核.md`,
+        );
+        expect(renamedRoot?.map((n) => n.name)).toEqual([
+            "docs",
+            "z.md",
+            "问题复核.md",
+        ]);
+
+        const insertedNested = insertFileIntoTree(
+            renamedRoot!,
+            root,
+            `${root}/docs/Untitled.md`,
+            "Untitled.md",
+        );
+        expect(
+            focusedTreeNodes(insertedNested!, `${root}/docs`)?.map((n) => n.name),
+        ).toEqual(["a.md", "Untitled.md"]);
+
+        expect(
+            insertFileIntoTree(
+                initial,
+                root,
+                `${root}/missing/Untitled.md`,
+                "Untitled.md",
+            ),
+        ).toBeNull();
+        expect(fileTreeStructureEqual(initial, initial)).toBe(true);
+        expect(fileTreeStructureEqual(initial, insertedRoot!)).toBe(false);
     });
 });

@@ -94,6 +94,7 @@ export interface NotePageRequest {
      * while one folder is open is a number about somewhere else.
      */
     focusPath: string | null;
+    excludeDirs?: readonly string[];
     offset: number;
     limit: number;
 }

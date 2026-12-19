@@ -9,7 +9,11 @@ import {
     ensureWorkspaceSearchState,
     normalizeSearchQuery,
 } from "./workspace-search";
-import { focusedTreeNodes } from "./file-tree";
+import {
+    focusedTreeNodes,
+    insertFileIntoTree,
+    renameFileInTree,
+} from "./file-tree";
 import {
     DEFAULT_LIST_WIDTH,
     MAX_NAVIGATOR_WIDTH,
@@ -65,6 +69,18 @@ export function workspaceReducer(
                 // with no way to say why.
                 treeFocusPath: surviving(state.treeFocusPath, action.fileTree),
             };
+        case "tree/fileInserted": {
+            const nextTree = insertFileIntoTree(
+                state.fileTree,
+                state.rootPath,
+                action.path,
+                action.name,
+            );
+
+            return nextTree && nextTree !== state.fileTree
+                ? { ...state, fileTree: nextTree }
+                : state;
+        }
         case "tree/focusChanged":
             return focusTree(state, action.path);
         case "tab/opened":
@@ -482,13 +498,26 @@ function renameTab(
         };
     }
 
-    return updateTab(state, action.tabId, {
+    const updatedFileTree =
+        normalizeWorkspacePath(sourceTab.path) !== path
+            ? renameFileInTree(
+                  state.fileTree,
+                  state.rootPath,
+                  sourceTab.path,
+                  path,
+              )
+            : null;
+    const nextState = updateTab(state, action.tabId, {
         path,
         ...(action.title === undefined ? {} : { title: action.title }),
         ...(action.needsRenameOnFirstSave === undefined
             ? {}
             : { needsRenameOnFirstSave: action.needsRenameOnFirstSave }),
     });
+
+    return updatedFileTree && updatedFileTree !== state.fileTree
+        ? { ...nextState, fileTree: updatedFileTree }
+        : nextState;
 }
 
 /**

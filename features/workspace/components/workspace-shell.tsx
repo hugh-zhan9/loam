@@ -63,6 +63,7 @@ import { usePanelResize } from "../hooks/use-panel-resize";
 import { syncCliWorkspaceSnapshot } from "../lib/cli-sync";
 import { refreshCleanOpenTabFromDisk } from "../lib/cli-file-updated";
 import { parseMarkdownOutline } from "../lib/outline";
+import { fileTreeStructureEqual } from "../lib/file-tree";
 import { useNotePages } from "../hooks/use-note-pages";
 import type { NoteGroup } from "../lib/note-index";
 import { calculateSidebarIslandWidth } from "../lib/panel-layout";
@@ -168,6 +169,7 @@ interface ExternalDeletedPrompt {
 }
 
 const WORKSPACE_VIEW_TOGGLES = buildWorkspaceViewToggles();
+const EMPTY_RESIZE_HANDLE_PROPS: Record<string, never> = {};
 
 /**
  * The two surfaces, named the way the editor's own refusals name them.
@@ -200,9 +202,14 @@ export function WorkspaceShell({
   // snapshots and judges the identity and revision of incoming changes.
   const [editorSession] = useState(createEditorSessionBinding);
   const workspaceRef = useRef(workspace);
+  const preferencesRef = useRef(preferences);
   const saveQueueRef = useRef<SaveQueue | null>(null);
   const workspaceRootRef = useRef<string | null>(null);
   const syncedCliWorkspaceRootRef = useRef<string | null>(null);
+  const lastReportedDirtyPathsKeyRef = useRef<string | null>(null);
+  const cliSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const treeRefreshPromiseRef = useRef<Promise<void> | null>(null);
+  const treeRefreshPendingRootRef = useRef<string | null>(null);
   const autosaveCreateFlushTaskRef = useRef<() => () => Promise<void>>(
     () => async () => {},
   );
@@ -213,10 +220,12 @@ export function WorkspaceShell({
   const selectionByTabRef = useRef<Record<string, CliSelectionSnapshot | null>>(
     {},
   );
-  const selfWriteMarkerRef = useRef<SelfWriteMarker | null>(null);
-  const selfWriteMarkerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const selfWriteMarkersRef = useRef<
+    Array<{
+      marker: SelfWriteMarker;
+      timer: ReturnType<typeof setTimeout>;
+    }>
+  >([]);
   const [fileTreeActions, setFileTreeActions] =
     useState<WorkspaceFileTreeActions | null>(null);
   const [pendingCliCommand, setPendingCliCommand] =
@@ -293,7 +302,10 @@ export function WorkspaceShell({
   });
   const handleRawFileSavedRef = useRef(llmWiki.handleRawFileSaved);
   const treeFilterQuery = workspace.treeFilterQuery ?? "";
-  const fullTextSearchState = ensureWorkspaceSearchState(workspace.search);
+  const fullTextSearchState = useMemo(
+    () => ensureWorkspaceSearchState(workspace.search),
+    [workspace.search],
+  );
   const tabs = workspace.tabOrder
     .map((tabId) => workspace.tabs[tabId])
     .filter((tab): tab is WorkspaceTab => Boolean(tab));
@@ -305,10 +317,10 @@ export function WorkspaceShell({
   const activeTabMarkdownLoaded = activeTab?.markdown !== undefined;
   const activeHeadings = useMemo(
     () =>
-      activeTab?.markdown === undefined
+      navigatorTab !== "outline" || activeTab?.markdown === undefined
         ? []
         : parseMarkdownOutline(activeTab.markdown),
-    [activeTab],
+    [activeTab, navigatorTab],
   );
   const activeTabIsLoadedMarkdown = Boolean(
     activeTabPath &&
@@ -359,8 +371,12 @@ export function WorkspaceShell({
    * hundred thousand entries, and every mutation hands back a new array, so its
    * identity is already the signal. The first render's tree is not a change.
    */
-  const [noteIndexFileTreeVersion, setNoteIndexFileTreeVersion] = useState(0);
+  const [noteIndexRevision, setNoteIndexRevision] = useState(0);
   const seenFileTreeRef = useRef(workspace.fileTree);
+  const skipNoteIndexBumpForFileTreeRef = useRef<FileTreeNode[] | null>(null);
+  const bumpNoteIndex = useCallback(() => {
+    setNoteIndexRevision((version) => version + 1);
+  }, []);
 
   useEffect(() => {
     if (seenFileTreeRef.current === workspace.fileTree) {
@@ -368,32 +384,23 @@ export function WorkspaceShell({
     }
 
     seenFileTreeRef.current = workspace.fileTree;
-    setNoteIndexFileTreeVersion((version) => version + 1);
+    if (skipNoteIndexBumpForFileTreeRef.current === workspace.fileTree) {
+      skipNoteIndexBumpForFileTreeRef.current = null;
+      return;
+    }
+
+    setNoteIndexRevision((version) => version + 1);
   }, [workspace.fileTree]);
 
   const isEditorView = workspaceView === "editor";
-  /**
-   * What makes the note list stale.
-   *
-   * The set of files, and any tab going from unsaved to saved: a save changes a
-   * note's opening lines and its time without changing the tree, so the tree
-   * alone would leave the row showing what the note used to say.
-   */
-  const noteIndexRevalidateKey = useMemo(
-    () =>
-      [
-        noteIndexFileTreeVersion,
-        ...tabs.map((tab) => `${tab.path}:${tab.dirty ? 1 : 0}`),
-      ].join("|"),
-    [noteIndexFileTreeVersion, tabs],
-  );
   const notePages = useNotePages(workspace.rootPath, isTauriRuntime(), {
     group: noteGroup,
     query: settledNoteQuery,
     // The same folder the tree is showing: looking at one folder means looking
     // at its notes, not at the whole workspace's.
     focusPath: workspace.treeFocusPath ?? null,
-    revalidateKey: noteIndexRevalidateKey,
+    excludeDirs: preferences.fileTreeExcludeDirs,
+    revalidateKey: String(noteIndexRevision),
   });
   /** What the window is showing, for the title slot, while it is not a document. */
   const activeWorkspaceViewLabel =
@@ -570,12 +577,16 @@ export function WorkspaceShell({
 
   useLayoutEffect(() => {
     workspaceRef.current = workspace;
-    handleRawFileSavedRef.current = llmWiki.handleRawFileSaved;
     if (workspaceRootRef.current !== workspace.rootPath) {
       workspaceRootRef.current = workspace.rootPath;
       saveQueueRef.current = null;
     }
-  }, [llmWiki.handleRawFileSaved, workspace]);
+  }, [workspace]);
+
+  useLayoutEffect(() => {
+    handleRawFileSavedRef.current = llmWiki.handleRawFileSaved;
+    preferencesRef.current = preferences;
+  }, [llmWiki.handleRawFileSaved, preferences]);
 
   // A closed tab is not a document any more, so a late change carrying its id
   // has nowhere to land. Dropping it here also keeps the tracked Markdown from
@@ -606,6 +617,11 @@ export function WorkspaceShell({
     }
 
     const paths = dirtyWorkspacePaths(workspace);
+    const key = paths.join("\u0000");
+    if (lastReportedDirtyPathsKeyRef.current === key) {
+      return;
+    }
+    lastReportedDirtyPathsKeyRef.current = key;
     void tauriCore()
       .then(({ invoke }) => invoke("update_workspace_dirty_paths", { paths }))
       .catch((error) => {
@@ -709,6 +725,40 @@ export function WorkspaceShell({
     [deleteWorkspaceDraftForPath],
   );
 
+  const flushCliWorkspaceSync = useCallback(() => {
+    if (cliSyncTimerRef.current) {
+      clearTimeout(cliSyncTimerRef.current);
+      cliSyncTimerRef.current = null;
+    }
+    if (!isTauriRuntime()) {
+      return;
+    }
+    void syncCliWorkspaceSnapshot(
+      workspaceRef.current,
+      selectionByTabRef.current,
+    ).catch((error) => {
+      console.warn("Failed to sync CLI workspace snapshot.", error);
+    });
+  }, []);
+
+  const scheduleCliWorkspaceSync = useCallback(() => {
+    if (!isTauriRuntime()) {
+      return;
+    }
+    if (cliSyncTimerRef.current) {
+      clearTimeout(cliSyncTimerRef.current);
+    }
+    cliSyncTimerRef.current = setTimeout(() => {
+      cliSyncTimerRef.current = null;
+      void syncCliWorkspaceSnapshot(
+        workspaceRef.current,
+        selectionByTabRef.current,
+      ).catch((error) => {
+        console.warn("Failed to sync CLI workspace snapshot.", error);
+      });
+    }, 150);
+  }, []);
+
   const dispatchAndMirror = useCallback(
     (action: WorkspaceAction, options?: { skipDraftFlush?: boolean }) => {
       if (!options?.skipDraftFlush) {
@@ -718,18 +768,29 @@ export function WorkspaceShell({
         }
       }
 
+      const previousFileTree = workspaceRef.current.fileTree;
       workspaceRef.current = workspaceReducer(workspaceRef.current, action);
+      if (
+        action.type === "tab/renamed" &&
+        workspaceRef.current.fileTree !== previousFileTree
+      ) {
+        // The tab rename precedes write_markdown_file on first save; let
+        // afterSave trigger a single note-list refresh once content is on disk.
+        skipNoteIndexBumpForFileTreeRef.current = workspaceRef.current.fileTree;
+      }
       dispatch(action);
-      if (isTauriRuntime()) {
-        void syncCliWorkspaceSnapshot(
-          workspaceRef.current,
-          selectionByTabRef.current,
-        ).catch((error) => {
-          console.warn("Failed to sync CLI workspace snapshot.", error);
-        });
+      if (action.type === "tab/contentChanged") {
+        scheduleCliWorkspaceSync();
+      } else {
+        flushCliWorkspaceSync();
       }
     },
-    [dispatch, flushWorkspaceDraftForTab],
+    [
+      dispatch,
+      flushCliWorkspaceSync,
+      flushWorkspaceDraftForTab,
+      scheduleCliWorkspaceSync,
+    ],
   );
 
   /**
@@ -754,14 +815,43 @@ export function WorkspaceShell({
     [dispatchAndMirror, editorSession],
   );
 
+  const refreshTreeForRoot = useCallback(
+    async (rootPath: string) => {
+      if (treeRefreshPromiseRef.current) {
+        treeRefreshPendingRootRef.current = rootPath;
+        return treeRefreshPromiseRef.current;
+      }
+
+      const promise = (async () => {
+        let targetRoot: string | null = rootPath;
+        try {
+          while (targetRoot) {
+            const currentTarget = targetRoot;
+            treeRefreshPendingRootRef.current = null;
+            await refreshTree(
+              currentTarget,
+              () => workspaceRef.current.rootPath,
+              () => workspaceRef.current.fileTree,
+              dispatchAndMirror,
+              preferencesRef.current,
+            );
+            targetRoot = treeRefreshPendingRootRef.current;
+          }
+        } finally {
+          treeRefreshPromiseRef.current = null;
+          treeRefreshPendingRootRef.current = null;
+        }
+      })();
+
+      treeRefreshPromiseRef.current = promise;
+      return promise;
+    },
+    [dispatchAndMirror],
+  );
+
   const refreshCurrentTree = useCallback(async () => {
-    await refreshTree(
-      workspaceRef.current.rootPath,
-      () => workspaceRef.current.rootPath,
-      dispatchAndMirror,
-      preferences,
-    );
-  }, [dispatchAndMirror, preferences]);
+    await refreshTreeForRoot(workspaceRef.current.rootPath);
+  }, [refreshTreeForRoot]);
 
   const readWorkspaceMarkdown = useCallback(async (path: string) => {
     const { invoke } = await tauriCore();
@@ -797,28 +887,63 @@ export function WorkspaceShell({
   );
 
   const clearSelfWriteMarker = useCallback(() => {
-    selfWriteMarkerRef.current = null;
-
-    if (selfWriteMarkerTimerRef.current) {
-      clearTimeout(selfWriteMarkerTimerRef.current);
-      selfWriteMarkerTimerRef.current = null;
+    for (const entry of selfWriteMarkersRef.current) {
+      clearTimeout(entry.timer);
     }
+    selfWriteMarkersRef.current = [];
   }, []);
 
   const rememberSelfWrite = useCallback(
-    (path: string, markdown: string) => {
-      clearSelfWriteMarker();
-      selfWriteMarkerRef.current = {
-        path,
+    (path: string, markdown: string, previousPath?: string) => {
+      const normalizedPath = normalizeWorkspacePath(path);
+      const normalizedPrev = previousPath
+        ? normalizeWorkspacePath(previousPath)
+        : undefined;
+      const nextMarker: SelfWriteMarker = {
+        path: normalizedPath,
+        ...(normalizedPrev && normalizedPrev !== normalizedPath
+          ? { previousPath: normalizedPrev }
+          : {}),
         markdown,
         fingerprint: documentFingerprint(markdown),
       };
-      selfWriteMarkerTimerRef.current = setTimeout(() => {
-        selfWriteMarkerRef.current = null;
-        selfWriteMarkerTimerRef.current = null;
-      }, 5_000);
+
+      const remaining = selfWriteMarkersRef.current.filter((entry) => {
+        if (entry.marker.path === normalizedPath) {
+          clearTimeout(entry.timer);
+          return false;
+        }
+        return true;
+      });
+
+      const entry = {
+        marker: nextMarker,
+        timer: setTimeout(() => {
+          selfWriteMarkersRef.current = selfWriteMarkersRef.current.filter(
+            (candidate) => candidate !== entry,
+          );
+        }, 5_000),
+      };
+
+      selfWriteMarkersRef.current = [...remaining.slice(-15), entry];
     },
-    [clearSelfWriteMarker],
+    [],
+  );
+
+  const rememberSelfFileCreated = useCallback(
+    (path: string) => {
+      rememberSelfWrite(path, "");
+    },
+    [rememberSelfWrite],
+  );
+
+  const rememberSelfPathRenamed = useCallback(
+    (fromPath: string, toPath: string) => {
+      const tabId = findTabIdByPath(workspaceRef.current, fromPath);
+      const markdown = tabId ? (workspaceRef.current.tabs[tabId]?.markdown ?? "") : "";
+      rememberSelfWrite(toPath, markdown, fromPath);
+    },
+    [rememberSelfWrite],
   );
 
   const clearSavedExternalPrompts = useCallback(
@@ -934,12 +1059,14 @@ export function WorkspaceShell({
             conflict?.tabId === tabId ? null : conflict,
           );
           clearExternalDeletedPromptForTab(tabId);
+          bumpNoteIndex();
         }
       } catch (error) {
         console.warn("Failed to reload externally changed file.", error);
       }
     },
     [
+      bumpNoteIndex,
       clearExternalDeletedPromptForTab,
       dispatchEditorReplace,
       isCurrentExternalPathVersion,
@@ -1053,7 +1180,8 @@ export function WorkspaceShell({
       const decision = decideWorkspaceExternalChange({
         workspace: workspaceRef.current,
         event,
-        selfWrite: selfWriteMarkerRef.current,
+        selfWrite: null,
+        selfWrites: selfWriteMarkersRef.current.map((entry) => entry.marker),
       });
 
       switch (decision.kind) {
@@ -1269,6 +1397,10 @@ export function WorkspaceShell({
     return () => {
       const activeRequestId = activeSearchRequestIdRef.current;
       clearSelfWriteMarker();
+      if (cliSyncTimerRef.current) {
+        clearTimeout(cliSyncTimerRef.current);
+        cliSyncTimerRef.current = null;
+      }
       searchCancellationRef.current = queueWorkspaceSearchCancellation(
         searchCancellationRef.current,
         activeRequestId
@@ -1383,6 +1515,7 @@ export function WorkspaceShell({
             temporaryUntitled: true,
           },
         );
+        rememberSelfFileCreated(created.path);
         const tabId = nanoid(8);
         pendingSaveAsDraftByTabRef.current = {
           ...pendingSaveAsDraftByTabRef.current,
@@ -1408,7 +1541,7 @@ export function WorkspaceShell({
         });
       }
     },
-    [dialogs, dispatchAndMirror, removeOrphanDraft],
+    [dialogs, dispatchAndMirror, rememberSelfFileCreated, removeOrphanDraft],
   );
 
   const restoreOrphanDraftOriginalPath = useCallback(
@@ -1452,12 +1585,8 @@ export function WorkspaceShell({
             baseFingerprint: documentFingerprint(draft.markdown),
           },
         });
-        await refreshTree(
-          workspaceRef.current.rootPath,
-          () => workspaceRef.current.rootPath,
-          dispatchAndMirror,
-          preferences,
-        );
+        await refreshTreeForRoot(workspaceRef.current.rootPath);
+        bumpNoteIndex();
       } catch (error) {
         console.warn("Failed to restore orphan draft original path.", error);
         void dialogs.alert({
@@ -1467,10 +1596,11 @@ export function WorkspaceShell({
       }
     },
     [
+      bumpNoteIndex,
       deleteWorkspaceDraftForPath,
       dialogs,
       dispatchAndMirror,
-      preferences,
+      refreshTreeForRoot,
       removeOrphanDraft,
     ],
   );
@@ -1548,13 +1678,13 @@ export function WorkspaceShell({
             message: text,
           }),
         warn: (text, error) => console.warn(text, error),
-        refreshTree: (rootPath) =>
-          refreshTree(
-            rootPath,
-            () => workspaceRef.current.rootPath,
-            dispatchAndMirror,
-            preferences,
-          ),
+        refreshTree: (rootPath) => refreshTreeForRoot(rootPath),
+        beforeRename: (event) => {
+          rememberSelfWrite(event.newPath, "", event.fromPath);
+        },
+        beforeWrite: (event) => {
+          rememberSelfWrite(event.path, event.markdown, event.previousPath);
+        },
         afterSave: async (event) => {
           if (event.rootPath !== workspaceRef.current.rootPath) {
             return;
@@ -1577,8 +1707,13 @@ export function WorkspaceShell({
             clearSavedExternalPrompts(savedTabId, event.previousPath);
           }
           if (savedTab?.markdown !== undefined) {
-            rememberSelfWrite(event.path, savedTab.markdown);
+            rememberSelfWrite(
+              event.path,
+              savedTab.markdown,
+              event.previousPath,
+            );
           }
+          bumpNoteIndex();
 
           try {
             await deleteWorkspaceDraftForPath(event.path);
@@ -1621,14 +1756,15 @@ export function WorkspaceShell({
       return saveQueueRef.current.saveTab(tabId);
     },
     [
+      bumpNoteIndex,
       dialogs,
       deleteWorkspaceDraftForPath,
       dispatchAndMirror,
       flushWorkspaceDraftForTab,
       bumpSavedExternalPaths,
       clearSavedExternalPrompts,
+      refreshTreeForRoot,
       rememberSelfWrite,
-      preferences,
       removeOrphanDraft,
     ],
   );
@@ -1742,6 +1878,7 @@ export function WorkspaceShell({
           { skipDraftFlush: true },
         );
         await deleteWorkspaceDraftForPath(conflict.path);
+        bumpNoteIndex();
       }
       setExternalConflict(null);
       setExternalConflictDiffOpen(false);
@@ -1751,7 +1888,7 @@ export function WorkspaceShell({
         message: formatError(error, "无法重新加载磁盘版本。"),
       });
     }
-  }, [deleteWorkspaceDraftForPath, dialogs, dispatchEditorReplace, externalConflict, readWorkspaceMarkdown]);
+  }, [bumpNoteIndex, deleteWorkspaceDraftForPath, dialogs, dispatchEditorReplace, externalConflict, readWorkspaceMarkdown]);
 
   const postponeExternalConflict = useCallback(() => {
     setExternalConflictDiffOpen(false);
@@ -1914,6 +2051,7 @@ export function WorkspaceShell({
             temporaryUntitled: true,
           },
         );
+        rememberSelfFileCreated(created.path);
         dispatchAndMirror({
           type: "tab/opened",
           tab: {
@@ -1945,7 +2083,7 @@ export function WorkspaceShell({
         });
       }
     },
-    [deleteWorkspaceDraftForTab, dialogs, dispatchAndMirror, refreshCurrentTree],
+    [deleteWorkspaceDraftForTab, dialogs, dispatchAndMirror, refreshCurrentTree, rememberSelfFileCreated],
   );
 
   const restoreDeletedWorkspaceTabOriginalPath = useCallback(
@@ -1958,13 +2096,13 @@ export function WorkspaceShell({
 
       try {
         const { invoke } = await tauriCore();
+        rememberSelfWrite(prompt.path, tab.markdown);
         await invoke("write_markdown_file", {
           rootPath: workspaceRef.current.rootPath,
           path: prompt.path,
           content: tab.markdown,
           expectedFingerprint: null,
         });
-        rememberSelfWrite(prompt.path, tab.markdown);
         dispatchAndMirror(
           {
             type: "tab/saved",
@@ -1978,6 +2116,7 @@ export function WorkspaceShell({
         setExternalDeletedPrompt((current) =>
           current?.tabId === prompt.tabId ? null : current,
         );
+        bumpNoteIndex();
         await refreshCurrentTree();
       } catch (error) {
         void dialogs.alert({
@@ -1987,6 +2126,7 @@ export function WorkspaceShell({
       }
     },
     [
+      bumpNoteIndex,
       deleteWorkspaceDraftForTab,
       dialogs,
       dispatchAndMirror,
@@ -2029,16 +2169,9 @@ export function WorkspaceShell({
         ...selectionByTabRef.current,
         [tabId]: selection as CliSelectionSnapshot | null,
       };
-      if (isTauriRuntime()) {
-        void syncCliWorkspaceSnapshot(
-          workspaceRef.current,
-          selectionByTabRef.current,
-        ).catch((error) => {
-          console.warn("Failed to sync CLI workspace snapshot.", error);
-        });
-      }
+      scheduleCliWorkspaceSync();
     },
-    [],
+    [scheduleCliWorkspaceSync],
   );
   const handlePendingCliCommandHandled = useCallback((commandId: string) => {
     setPendingCliCommand((current) =>
@@ -2240,6 +2373,7 @@ export function WorkspaceShell({
                   },
                   action,
                 );
+                bumpNoteIndex();
                 return;
               }
 
@@ -2280,6 +2414,7 @@ export function WorkspaceShell({
       unlisteners.forEach(stopListening);
     };
   }, [
+    bumpNoteIndex,
     dispatchAndMirror,
     dispatchEditorReplace,
     preferences,
@@ -2330,6 +2465,26 @@ export function WorkspaceShell({
   const scrollToHeading = useCallback((heading: MarkdownOutlineHeading) => {
     void editorSurfaceRef.current?.reveal(heading.range);
   }, []);
+  const handleTreeFocusChange = useCallback(
+    (path: string | null) => {
+      dispatchAndMirror({ type: "tree/focusChanged", path });
+    },
+    [dispatchAndMirror],
+  );
+  const handleTreeSearchQueryChange = useCallback(
+    (query: string) => {
+      dispatchAndMirror({
+        type: "search/queryChanged",
+        query,
+      });
+    },
+    [dispatchAndMirror],
+  );
+  const handleTreeSearchCaseSensitiveToggle = useCallback(() => {
+    dispatchAndMirror({
+      type: "search/caseSensitivityToggled",
+    });
+  }, [dispatchAndMirror]);
   const sidebarVisible = isEditorView && !listPanel.isCollapsed;
   const sidebarWidth = calculateSidebarIslandWidth({
     containerWidth: workspaceBodyWidth,
@@ -2445,29 +2600,20 @@ export function WorkspaceShell({
                 fileTree={workspace.fileTree}
                 treeFilterQuery={treeFilterQuery}
                 focusPath={workspace.treeFocusPath ?? null}
-                onFocusChange={(path) =>
-                  dispatchAndMirror({ type: "tree/focusChanged", path })
-                }
+                onFocusChange={handleTreeFocusChange}
                 searchState={fullTextSearchState}
-                collapsed={false}
+                collapsed={!sidebarVisible || navigatorTab !== "files"}
                 embedded
                 dispatch={dispatchAndMirror}
                 preferences={preferences}
                 activeTabPath={activeTab?.path ?? null}
                 onActionsChange={setFileTreeActions}
-                onSearchQueryChange={(query) =>
-                  dispatchAndMirror({
-                    type: "search/queryChanged",
-                    query,
-                  })
-                }
-                onSearchCaseSensitiveToggle={() =>
-                  dispatchAndMirror({
-                    type: "search/caseSensitivityToggled",
-                  })
-                }
+                onSelfFileCreated={rememberSelfFileCreated}
+                onSelfPathRenamed={rememberSelfPathRenamed}
+                onSearchQueryChange={handleTreeSearchQueryChange}
+                onSearchCaseSensitiveToggle={handleTreeSearchCaseSensitiveToggle}
                 onSearchResultClick={handleWorkspaceSearchResultClick}
-                resizeHandleProps={{}}
+                resizeHandleProps={EMPTY_RESIZE_HANDLE_PROPS}
               />
             }
           />
@@ -2930,6 +3076,7 @@ export function WorkspaceShell({
 async function refreshTree(
   rootPath: string,
   getCurrentRootPath: () => string,
+  getCurrentFileTree: () => FileTreeNode[],
   dispatch: (action: WorkspaceAction) => void,
   preferences: AppPreferences,
 ) {
@@ -2942,6 +3089,10 @@ async function refreshTree(
   });
 
   if (getCurrentRootPath() !== rootPath) {
+    return;
+  }
+
+  if (fileTreeStructureEqual(getCurrentFileTree(), scanned.nodes)) {
     return;
   }
 
@@ -3315,6 +3466,7 @@ async function handleCliFileCreated(
   await refreshTree(
     workspace.rootPath,
     () => workspace.rootPath,
+    () => workspace.fileTree,
     dispatch,
     preferences,
   );
@@ -3345,6 +3497,7 @@ async function handleCliFolderCreated(
   await refreshTree(
     workspace.rootPath,
     () => workspace.rootPath,
+    () => workspace.fileTree,
     dispatch,
     preferences,
   );
@@ -3372,6 +3525,7 @@ async function handleCliPathRenamed(
   await refreshTree(
     workspace.rootPath,
     () => workspace.rootPath,
+    () => workspace.fileTree,
     dispatch,
     preferences,
   );
